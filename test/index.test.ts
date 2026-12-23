@@ -175,3 +175,104 @@ test('returns nothing when the day is left out', () => {
     // @ts-expect-error the day is required in TypeScript
     assert.deepEqual(dq.get.all().in('2020'), []);
 });
+
+for (const zone of ZONES) {
+    test(`first, last, nth and count match the calendar in ${zone}`, () => {
+        process.env.TZ = zone;
+
+        for (const day of DAYS) {
+            for (let year = 2019; year < 2027; year++) {
+                MONTHS.forEach((name, m) => {
+                    const month = `${name} ${year}`;
+                    const dates = expected(day, year, m, year, m);
+
+                    assert.equal(dq.get.first(day).in(month), dates[0]);
+                    assert.equal(dq.get.last(day).in(month), dates.at(-1));
+                    assert.equal(dq.get.count(day).in(month), dates.length);
+                    for (let n = 1; n <= 6; n++) {
+                        assert.equal(dq.get.nth(n, day).in(month), dates[n - 1]);
+                    }
+                });
+            }
+        }
+    });
+
+    test(`several days match the calendar in ${zone}`, () => {
+        process.env.TZ = zone;
+        const merged = (days: readonly string[]) => days.flatMap(day => expected(day, 2020, 0, 2021, 11)).sort();
+
+        assert.deepEqual(dq.get.all(['mon', 'wed']).from(2020).to(2021), merged(['mon', 'wed']));
+        assert.deepEqual(dq.get.all('weekend').from(2020).to(2021), merged(['sat', 'sun']));
+        assert.deepEqual(
+            dq.get.all('weekday').from(2020).to(2021),
+            merged(['mon', 'tue', 'wed', 'thu', 'fri']),
+        );
+    });
+}
+
+test('finds one date in a range', () => {
+    assert.equal(dq.get.first('fri').from('2026-12-05').to(2027), '2026-12-11');
+    assert.equal(dq.get.last('fri').from('nov 2026').to('dec 2026'), '2026-12-25');
+    assert.equal(dq.get.nth(2, 'tue').in('mar 2026'), '2026-03-10');
+});
+
+test('combines days, groups and repeats without duplicates', () => {
+    assert.deepEqual(dq.get.all(['Weekend', 'Monday', 'mon', 'SUN']).from('2026-12-21').to('2026-12-28'), [
+        '2026-12-21', '2026-12-26', '2026-12-27', '2026-12-28',
+    ]);
+    assert.deepEqual(dq.get.all([]).in(2026), []);
+});
+
+test('leaves out dates, months and years', () => {
+    const mondays = dq.get.all('mon');
+
+    assert.deepEqual(mondays.except('2026-12-28').in('dec 2026'), ['2026-12-07', '2026-12-14', '2026-12-21']);
+    assert.deepEqual(mondays.except(['2026-12-07', '2026-12-28']).in('dec 2026'), ['2026-12-14', '2026-12-21']);
+    assert.deepEqual(mondays.except('dec 2026').from('nov 2026').to('dec 2026'), mondays.in('nov 2026'));
+    assert.deepEqual(mondays.except(2026).from(2026).to(2027), mondays.in(2027));
+    assert.deepEqual(mondays.except([]).in(2026), mondays.in(2026));
+});
+
+test('adds up repeated exceptions without changing the original query', () => {
+    const mondays = dq.get.all('mon');
+    const some = mondays.except('2026-12-07');
+
+    assert.deepEqual(some.except('2026-12-28').in('dec 2026'), ['2026-12-14', '2026-12-21']);
+    assert.deepEqual(some.in('dec 2026'), ['2026-12-14', '2026-12-21', '2026-12-28']);
+    assert.equal(mondays.in('dec 2026').length, 4);
+});
+
+test('applies exceptions before picking or counting', () => {
+    assert.equal(dq.get.first('mon').except('2026-12-07').in('dec 2026'), '2026-12-14');
+    assert.equal(dq.get.last('fri').except('2026-12-25').in('dec 2026'), '2026-12-18');
+    assert.equal(dq.get.nth(2, 'mon').except('2026-12-07').in('dec 2026'), '2026-12-21');
+    assert.equal(dq.get.count('weekday').except(['2026-12-24', '2026-12-25']).in('dec 2026'), 21);
+});
+
+test('gives an empty result when nothing matches', () => {
+    assert.equal(dq.get.first('tue').in('hello'), undefined);
+    assert.equal(dq.get.last('wed').in('2020-03-10'), undefined);
+    assert.equal(dq.get.nth(5, 'tue').in('feb 2026'), undefined);
+    assert.equal(dq.get.count('tue').in('hello'), 0);
+});
+
+test('rejects invalid input to the new queries', () => {
+    for (const n of [0, -1, 1.5, NaN]) {
+        assert.throws(() => dq.get.nth(n, 'tue'), { error: 'n should be a whole number, 1 or more' });
+    }
+    // @ts-expect-error the day is required
+    assert.throws(() => dq.get.first(), { error: 'day should be a string' });
+    // @ts-expect-error not a day
+    assert.throws(() => dq.get.all(['mon', 'tues']), /invalid day provided/);
+    assert.throws(() => dq.get.all('mon').except('2026-02-30'), { error: 'invalid date to leave out: "2026-02-30"' });
+});
+
+test('exports its types', () => {
+    const day: dq.Day = 'Tuesday';
+    const query: dq.DayQuery = dq.get.all(day);
+    const first: dq.DayQuery<string | undefined> = dq.get.first(day);
+    const count: number = dq.get.count(day).in(2020);
+
+    assert.equal(query.in(2020).length, count);
+    assert.equal(first.in(2020), '2020-01-07');
+});

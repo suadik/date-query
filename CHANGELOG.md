@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+### Added
+
+- `get.first()`, `get.last()` and `get.nth()` find one date: `get.last('fri').in('dec 2026')`. They return `undefined` when there is no match.
+- `get.count()` counts the matching dates.
+- Queries can match several days, `'weekday'` or `'weekend'`: `get.all(['mon', 'wed'])`.
+- `.except()` leaves out dates, months or years, such as holidays. A date that is not recognised throws an `Error`.
+
 ## 1.1.0 (unreleased)
 
 ### Added

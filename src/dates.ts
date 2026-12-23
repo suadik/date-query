@@ -10,16 +10,14 @@ export function formatDate(date: Date): string {
     return date.toISOString().slice(0, 10);
 }
 
-/** Every date on a weekday (0 = Sunday) from one date to another, including both. */
-export function datesOnWeekday(weekday: number, first: Date, last: Date): string[] {
-    const date = new Date(first);
+/** Every date from one date to another, including both, that falls on one of the weekdays (0 = Sunday). */
+export function datesOnWeekdays(weekdays: ReadonlySet<number>, first: Date, last: Date): string[] {
     const dates: string[] = [];
 
-    date.setUTCDate(date.getUTCDate() + ((weekday - date.getUTCDay() + 7) % 7));
-
-    while (date <= last) {
-        dates.push(formatDate(date));
-        date.setUTCDate(date.getUTCDate() + 7);
+    for (const date = new Date(first); date <= last; date.setUTCDate(date.getUTCDate() + 1)) {
+        if (weekdays.has(date.getUTCDay())) {
+            dates.push(formatDate(date));
+        }
     }
 
     return dates;

@@ -1,20 +1,25 @@
 import { datesOnWeekday } from './dates';
-import { firstMonth, lastMonth, parsePeriod } from './period';
+import { QueryError } from './error';
+import { dayIndex } from './names';
+import { parsePeriod } from './period';
 
-const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+type DayName =
+    | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
+    | 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
 
-type Day = (typeof DAYS)[number];
+/** A day of the week, such as "tue", "Tue" or "Tuesday". */
+type Day = DayName | Capitalize<DayName> | Uppercase<DayName>;
 
 interface RangeQuery {
-    /** End of the range, inclusive: a year ("2020") or a month and year ("mar 2020"). */
-    to(end: string): string[];
+    /** End of the range, inclusive: a year (2020), a month ("mar 2020") or a date ("2020-03-10"). */
+    to(end: string | number): string[];
 }
 
 interface DayQuery {
-    /** Search one year ("2020") or one month ("mar 2020"). */
-    in(period: string): string[];
-    /** Start of a range: a year ("2019") or a month and year ("feb 2019"). */
-    from(start: string): RangeQuery;
+    /** Search one year (2020), one month ("mar 2020") or one date ("2020-03-10"). */
+    in(period: string | number): string[];
+    /** Start of the range, inclusive: a year (2019), a month ("feb 2019") or a date ("2019-02-10"). */
+    from(start: string | number): RangeQuery;
 }
 
 interface Getter {
@@ -22,48 +27,42 @@ interface Getter {
     all(day: Day): DayQuery;
 }
 
-function checkDay(day: string): void {
+function parseDay(day: string): number {
     if (typeof day !== 'string') {
-        throw { error: 'day should be a string' };
+        throw new QueryError('day should be a string');
     }
-    if (day.length !== 3) {
-        throw { error: 'day should be three characters' };
+
+    const weekday = dayIndex(day);
+    if (weekday === -1) {
+        throw new QueryError('invalid day provided, use a name such as "tue" or "Tuesday"');
     }
-    if (!(DAYS as readonly string[]).includes(day)) {
-        throw { error: 'invalid day provided, day format should be ie "tue"' };
-    }
+    return weekday;
 }
 
-function find(day: Day, start: string, end: string): string[] {
+function find(weekday: number | undefined, start: string | number, end: string | number): string[] {
     const from = parsePeriod(start);
     const to = parsePeriod(end);
 
-    // An unrecognised month or year, or a missing day, matches nothing.
-    if (!from || !to || !day) {
+    // An unrecognised period, or a missing day, matches nothing.
+    if (!from || !to || weekday === undefined) {
         return [];
     }
-
-    const first = firstMonth(from);
-    const last = lastMonth(to);
-
-    if (first.year > last.year || (first.year === last.year && first.month > last.month)) {
-        throw { error: 'Invalid date range' };
+    if (from.first > to.last) {
+        throw new QueryError('Invalid date range');
     }
 
-    return datesOnWeekday(DAYS.indexOf(day), first, last);
+    return datesOnWeekday(weekday, from.first, to.last);
 }
 
 const get: Getter = {
     all(day) {
         // JavaScript callers can leave the day out.
-        if (day) {
-            checkDay(day);
-        }
+        const weekday = day ? parseDay(day) : undefined;
 
         return {
-            in: period => find(day, period, period),
+            in: period => find(weekday, period, period),
             from: start => ({
-                to: end => find(day, start, end),
+                to: end => find(weekday, start, end),
             }),
         };
     },

@@ -64,5 +64,25 @@ const a = dq.get.all('tue').from('2019').to('mar 2020')
 const a = dq.get.all('tue').from('feb 2019').to('jun 2020')
 ```
 
+**Range between exact dates**
+```
+const a = dq.get.all('tue').from('2020-03-10').to('2020-04-02')
+
+console.log(a)
+[ '2020-03-10', '2020-03-17', '2020-03-24', '2020-03-31' ]
+```
+
+Both ends are included. You can mix exact dates, months and years, such as `.from('2020-03-10').to('2021')`.
+
+# Accepted input
+| Input | Examples |
+| --- | --- |
+| Day | `'tue'`, `'Tue'`, `'Tuesday'` |
+| Year | `'2020'`, `2020` |
+| Month | `'mar 2020'`, `'Mar 2020'`, `'March 2020'` |
+| Date | `'2020-03-10'` |
+
+An invalid day, or a range that ends before it starts, throws an `Error`. A month, year or date that is not recognised returns an empty list.
+
 # Development
 `npm install` sets up the project and `npm test` builds it and runs the tests. The tests need Node 22.18 or later.

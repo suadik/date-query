@@ -6,14 +6,14 @@ import { parsePeriod } from './period';
 import type { PeriodInput } from './period';
 
 export interface RangeQuery<Result = string[]> {
-    /** End of the range, inclusive: a year (2020), a month ("mar 2020") or a date ("2020-03-10"). */
+    /** End of the range, inclusive: a year (2020), a quarter ("q1 2020"), a month ("mar 2020") or a date ("2020-03-10"). */
     to(end: PeriodInput): Result;
 }
 
 export interface DayQuery<Result = string[]> {
-    /** Search one year (2020), one month ("mar 2020") or one date ("2020-03-10"). */
+    /** Search one year (2020), one half-year ("h1 2020"), one quarter ("q1 2020"), one month ("mar 2020") or one date ("2020-03-10"). */
     in(period: PeriodInput): Result;
-    /** Start of the range, inclusive: a year (2019), a month ("feb 2019") or a date ("2019-02-10"). */
+    /** Start of the range, inclusive: a year (2019), a quarter ("q1 2019"), a month ("feb 2019") or a date ("2019-02-10"). */
     from(start: PeriodInput): RangeQuery<Result>;
     /** Leave out dates, such as holidays. Whole months and years can be left out too. */
     except(periods: PeriodInput | readonly PeriodInput[]): DayQuery<Result>;

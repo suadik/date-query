@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.4.0 (unreleased)
+
+### Added
+
+- `dq.workingDays()` counts in working days: `dq.workingDays().holidays('2026-12-25').add('2026-12-23', 5)`. It also has `.next()`, `.previous()` and `.isWorkingDay()`, and uses the weekend set by `withWeekend()`.
+- Quarters and half-years work wherever a month or year does: `get.last('fri').in('q1 2027')`, `get.count('mon').in('h1 2027')`.
+
+## 1.3.0 (2026-12-23)
 
 ### Added
 

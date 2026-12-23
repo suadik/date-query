@@ -1,0 +1,77 @@
+---
+description: "Find the date a number of working days away, for invoices, deliveries and support deadlines."
+---
+
+# Count working days
+
+`dq.workingDays()` counts in days that are not on a weekend. Add your holidays with `.holidays()`.
+
+## Add working days
+
+Counting starts on the day after, so an invoice sent on 23 December with five working days to pay is due on the 31st.
+
+```js run
+dq.workingDays()
+  .holidays('2026-12-25')
+  .add('2026-12-23', 5)
+```
+
+Use a negative number to count back, such as the last day to order for a delivery.
+
+```js run
+dq.workingDays()
+  .holidays('2026-12-25')
+  .add('2026-12-31', -5)
+```
+
+## Next or previous working day
+
+```js run
+dq.workingDays()
+  .holidays('2026-12-25')
+  .next('2026-12-24')
+```
+
+```js run
+dq.workingDays().previous('2026-12-28')
+```
+
+These never return the date you pass, even when it is a working day.
+
+## Check a date
+
+```js run
+dq.workingDays()
+  .holidays('2026-12-25')
+  .isWorkingDay('2026-12-25')
+```
+
+## Count between two dates
+
+Use a query for this. It includes both ends.
+
+```js run
+dq.get.count('weekday')
+  .except('2026-12-25')
+  .from('2026-12-23').to('2026-12-31')
+```
+
+## Reuse your holidays
+
+dates-query has no built-in public holidays, because they differ by country and change each year. Set up your own list once and use it for every date.
+
+```js run
+const work = dq.workingDays().holidays(['2026-12-25', '2027-01-01'])
+
+work.add('2026-12-30', 3)
+```
+
+## A different weekend
+
+Working days use the weekend set by [`withWeekend()`](./choose-days.md#a-different-weekend).
+
+```js run
+dq.withWeekend(['fri', 'sat'])
+  .workingDays()
+  .next('2026-12-24')
+```

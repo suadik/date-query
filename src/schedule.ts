@@ -1,4 +1,4 @@
-import { formatDate, utcDate } from './dates';
+import { addDays, formatDate, utcDate } from './dates';
 import { QueryError } from './error';
 import { isExcluded, parseExclusions } from './exclusions';
 import type { Exclusion } from './exclusions';
@@ -55,10 +55,6 @@ export interface Schedule {
 
 /** Turns a due date into the date to use, or undefined to skip it. */
 type Adjust = (due: Date, isHoliday: (date: Date) => boolean) => Date | undefined;
-
-function addDays(date: Date, days: number): Date {
-    return utcDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days);
-}
 
 /** Throws outside the years that YYYY-MM-DD can hold, which also ends a schedule that skips every date. */
 function checkYear(date: Date): Date {

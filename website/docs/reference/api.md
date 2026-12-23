@@ -44,6 +44,18 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 
 `.moveTo()` accepts `{ sameMonth: true }` as a second value, to move the other way when the date would leave its month. If you use more than one of `.moveTo()`, `.skipDaysOff()` and `.skipHolidays()`, the last one applies.
 
+## dq.workingDays()
+
+| Method | What it does |
+| --- | --- |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.add(date, days)` | Returns the date that many working days later, or earlier for a negative number. `0` returns the date itself. |
+| `.next(date)` | Returns the first working day after the date. |
+| `.previous(date)` | Returns the last working day before the date. |
+| `.isWorkingDay(date)` | Returns `true` when the date is not on a weekend or holiday. |
+
+Each `date` is a string such as `'2026-12-23'`.
+
 ## dq.withWeekend(days)
 
 Returns a copy of `dq` that uses other weekend days. Pass one day or a list, and leave at least one weekday.

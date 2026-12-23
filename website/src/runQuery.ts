@@ -8,7 +8,7 @@ import type { DateQuery } from 'dates-query'
  * With `showCounted`, get.count() returns the dates it counted, so that they can be drawn.
  */
 export function runQuery(source: string, dq: DateQuery, showCounted = false): unknown {
-  const TOKEN = /\s+|\/\/[^\n]*|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\d+|[A-Za-z_$][\w$]*|[()[\]{}:.,;=])/y
+  const TOKEN = /\s+|\/\/[^\n]*|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|-?\d+(?:\.\d+)?|[A-Za-z_$][\w$]*|[()[\]{}:.,;=])/y
   const tokens: string[] = []
   while (TOKEN.lastIndex < source.length) {
     const start = TOKEN.lastIndex
@@ -65,7 +65,7 @@ export function runQuery(source: string, dq: DateQuery, showCounted = false): un
     if (/^['"]/.test(token)) {
       return token.slice(1, -1).replace(/\\(.)/g, '$1')
     }
-    if (/^\d/.test(token)) {
+    if (/^-?\d/.test(token)) {
       return Number(token)
     }
     if (token === '[') {

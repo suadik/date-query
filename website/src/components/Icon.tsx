@@ -1,5 +1,5 @@
 import {
-  Braces, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Download, FileType, Keyboard, Play, Repeat, Search, Sparkles,
+  Braces, BriefcaseBusiness, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Download, FileType, Keyboard, Play, Repeat, Search, Sparkles,
 } from 'lucide-react'
 
 const ICONS = {
@@ -11,6 +11,7 @@ const ICONS = {
   period: CalendarRange,
   except: CalendarOff,
   schedule: Repeat,
+  working: BriefcaseBusiness,
   api: Braces,
   input: Keyboard,
   errors: CircleAlert,

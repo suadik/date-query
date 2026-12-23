@@ -464,3 +464,121 @@ test('rejects invalid schedules', () => {
         /outside the years/,
     );
 });
+
+test('counts in working days', () => {
+    const work = dq.workingDays().holidays(['2026-12-25']);
+
+    assert.equal(work.add('2026-12-23', 5), '2026-12-31');
+    assert.equal(work.add('2026-12-31', -5), '2026-12-23');
+    assert.equal(work.next('2026-12-24'), '2026-12-28');
+    assert.equal(work.previous('2026-12-28'), '2026-12-24');
+    assert.equal(work.isWorkingDay('2026-12-24'), true);
+    assert.equal(work.isWorkingDay('2026-12-25'), false);
+    assert.equal(work.isWorkingDay('2026-12-26'), false);
+});
+
+test('counts working days from a day off', () => {
+    const work = dq.workingDays();
+
+    assert.equal(work.add('2026-12-26', 1), '2026-12-28');
+    assert.equal(work.add('2026-12-26', -1), '2026-12-25');
+    assert.equal(work.add('2026-12-26', 0), '2026-12-26');
+});
+
+test('uses the chosen weekend for working days', () => {
+    const work = dq.withWeekend(['fri', 'sat']).workingDays();
+
+    assert.equal(work.next('2026-12-24'), '2026-12-27');
+    assert.equal(work.isWorkingDay('2026-12-27'), true);
+    assert.equal(work.isWorkingDay('2026-12-25'), false);
+});
+
+test('adds up working-day holidays without changing the original', () => {
+    const base = dq.workingDays();
+    const some = base.holidays('2026-12-25');
+
+    assert.equal(some.holidays(['2026-12-28']).next('2026-12-24'), '2026-12-29');
+    assert.equal(some.next('2026-12-24'), '2026-12-28');
+    assert.equal(base.next('2026-12-24'), '2026-12-25');
+    assert.equal(base.holidays(['q1 2027', 'apr 2027']).next('2026-12-31'), '2027-05-03');
+});
+
+for (const zone of ZONES) {
+    test(`working days match the calendar in ${zone}`, () => {
+        process.env.TZ = zone;
+        const holidays = ['2024-12-25', '2024-12-26', '2025-01-01', '2025-04-18', '2025-04-21'];
+        const work = dq.workingDays().holidays(holidays);
+        const working: string[] = [];
+        for (let time = Date.UTC(2023, 10, 1); time < Date.UTC(2025, 3, 1); time += DAY_MS) {
+            if (![0, 6].includes(new Date(time).getUTCDay()) && !holidays.includes(iso(time))) working.push(iso(time));
+        }
+
+        for (let time = Date.UTC(2024, 0, 1); time < Date.UTC(2025, 1, 1); time += DAY_MS) {
+            const date = iso(time);
+            const after = working.filter(day => day > date);
+            const before = working.filter(day => day < date).reverse();
+
+            assert.equal(work.isWorkingDay(date), working.includes(date));
+            assert.equal(work.next(date), after[0]);
+            assert.equal(work.previous(date), before[0]);
+            for (const days of [1, 2, 5, 10, 30]) {
+                assert.equal(work.add(date, days), after[days - 1]);
+                assert.equal(work.add(date, -days), before[days - 1]);
+            }
+        }
+    });
+}
+
+test('rejects invalid working-day input', () => {
+    const work = dq.workingDays();
+
+    for (const date of ['2027-02-29', 'jan 2027', '', 2027, undefined]) {
+        const error = { error: 'date should be a date such as "2027-01-31"' };
+        assert.throws(() => work.add(date as string, 1), error);
+        assert.throws(() => work.next(date as string), error);
+        assert.throws(() => work.previous(date as string), error);
+        assert.throws(() => work.isWorkingDay(date as string), error);
+    }
+    for (const days of [1.5, NaN, Infinity, '3', undefined]) {
+        assert.throws(() => work.add('2027-01-31', days as number), { error: 'days should be a whole number' });
+    }
+    assert.throws(() => work.holidays('2027-02-30'), { error: 'invalid holiday: "2027-02-30"' });
+
+    const range = { error: 'no such working day in the years 0000 to 9999' };
+    assert.throws(() => work.next('9999-12-31'), range);
+    assert.throws(() => work.previous('0000-01-01'), range);
+    assert.throws(() => dq.workingDays().holidays(9999).next('9998-12-31'), range);
+});
+
+test('searches quarters and half-years', () => {
+    const periods = [
+        ['q1', 0, 2], ['q2', 3, 5], ['q3', 6, 8], ['q4', 9, 11], ['h1', 0, 5], ['h2', 6, 11],
+    ] as const;
+
+    for (const year of [2024, 2027]) {
+        for (const [name, first, last] of periods) {
+            for (const day of DAYS) {
+                const dates = expected(day, year, first, year, last);
+                assert.deepEqual(dq.get.all(day).in(`${name} ${year}`), dates);
+                assert.deepEqual(dq.get.all(day).in(`${name.toUpperCase()} ${year}`), dates);
+            }
+        }
+    }
+    assert.equal(dq.get.last('fri').in('q1 2027'), '2027-03-26');
+});
+
+test('uses quarters and half-years in ranges, exceptions and holidays', () => {
+    const mondays = dq.get.all('mon');
+
+    assert.deepEqual(mondays.from('q4 2026').to('h1 2027'), mondays.from('oct 2026').to('jun 2027'));
+    assert.deepEqual(mondays.except('q1 2027').in('h1 2027'), mondays.in('q2 2027'));
+
+    const schedule = dq.schedule({ start: '2027-03-31', every: 'month', count: 1 }).holidays('h1 2027');
+    assert.deepEqual(datesOf(schedule.moveTo('next working day')), ['2027-07-01']);
+});
+
+test('returns nothing for a quarter or half-year that does not exist', () => {
+    for (const period of ['q0 2027', 'q5 2027', 'h3 2027', 'q 2027', 'q1', 'q1 27', 'q11 2027']) {
+        assert.deepEqual(dq.get.all('tue').in(period), []);
+    }
+});

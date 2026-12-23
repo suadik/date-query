@@ -10,6 +10,8 @@ const PRESETS = [
   { label: 'Working days', query: "dq.get.count('weekday')\n  .except(['2026-12-24', '2026-12-25'])\n  .in('dec 2026')" },
   { label: 'Summer weekends', query: "dq.get.all('weekend')\n  .from('jun 2026').to('aug 2026')" },
   { label: 'Loan payments', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })\n  .holidays(['2027-05-31'])\n  .moveTo('next working day')\n  .list()" },
+  { label: 'Invoice deadline', query: "dq.workingDays()\n  .holidays(['2026-12-25'])\n  .add('2026-12-23', 5)" },
+  { label: 'Last Friday of a quarter', query: "dq.get.last('fri').in('q1 2027')" },
   { label: 'Friday and Saturday weekend', query: "dq.withWeekend(['fri', 'sat'])\n  .get.all('weekend').in('mar 2026')" },
 ]
 const MAX_LISTED = 400
@@ -36,6 +38,17 @@ function summarize(value: unknown): string {
   return value === undefined ? 'No date matches' : String(value)
 }
 
+/** What to add to a query that stops at an object. */
+function howToFinish(value: object): string {
+  if ('list' in value) {
+    return 'End it with .list()'
+  }
+  if ('isWorkingDay' in value) {
+    return 'End it with .add(...), .next(...), .previous(...) or .isWorkingDay(...)'
+  }
+  return 'End it with .in(...) or .from(...).to(...)'
+}
+
 function answerQuery(query: string): Answer {
   if (!query.trim()) {
     return { summary: 'Type a query', output: "dq.get.all('tue').in('mar 2026')", dates: [] }
@@ -43,9 +56,7 @@ function answerQuery(query: string): Answer {
   try {
     const value = runQuery(query, dq)
     if (typeof value === 'object' && !Array.isArray(value)) {
-      return { summary: 'Finish the query', output: 'list' in value!
-          ? 'End it with .list()'
-          : 'End it with .in(...) or .from(...).to(...)', dates: [] }
+      return { summary: 'Finish the query', output: howToFinish(value!), dates: [] }
     }
     // A count has no dates of its own, so draw the ones that were counted.
     const drawn = typeof value === 'number' ? runQuery(query, dq, true) : value

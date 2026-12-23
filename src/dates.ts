@@ -10,6 +10,11 @@ export function formatDate(date: Date): string {
     return date.toISOString().slice(0, 10);
 }
 
+/** The date a number of days later, or earlier when the number is negative. */
+export function addDays(date: Date, days: number): Date {
+    return utcDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days);
+}
+
 /** Every date from one date to another, including both, that falls on one of the weekdays (0 = Sunday). */
 export function datesOnWeekdays(weekdays: ReadonlySet<number>, first: Date, last: Date): string[] {
     const dates: string[] = [];

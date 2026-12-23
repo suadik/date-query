@@ -76,6 +76,14 @@ console.log(a)
 
 Both ends are included. You can mix exact dates, months and years, such as `.from('2020-03-10').to('2021')`.
 
+**Quarter or half-year**
+```
+dq.get.last('fri').in('q1 2027')       // '2027-03-26'
+dq.get.count('mon').in('h1 2027')      // 26
+```
+
+Quarters and half-years follow the calendar, so `q1` is January to March.
+
 **First, last or nth date**
 ```
 dq.get.first('mon').in('sep 2026')     // '2026-09-07'
@@ -115,7 +123,7 @@ dq.get.count('weekday').except(holidays).in('dec 2026')    // 21
 dq.get.last('fri').except(holidays).in('dec 2026')         // '2026-12-18'
 ```
 
-`.except()` works with every query and also accepts months and years. It goes before `.in()` or `.from()`.
+`.except()` works with every query and also accepts months, quarters, half-years and years. It goes before `.in()` or `.from()`.
 
 # Schedules
 Repeat a date for loan repayments, payroll or subscriptions, and choose what happens on weekends and holidays.
@@ -140,15 +148,32 @@ dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })
 
 The [schedule guide](https://suadik.github.io/date-query/guide/build-a-schedule) has more examples.
 
+# Working days
+Count in working days for invoices, deliveries and support deadlines.
+
+```
+const work = dq.workingDays().holidays(['2026-12-25'])
+
+work.add('2026-12-23', 5)          // '2026-12-31'
+work.add('2026-12-31', -5)         // '2026-12-23'
+work.next('2026-12-24')            // '2026-12-28'
+work.previous('2026-12-28')        // '2026-12-24'
+work.isWorkingDay('2026-12-25')    // false
+```
+
+Counting starts on the day after the date you pass. The weekend is Saturday and Sunday unless you choose others with `withWeekend()`.
+
 # Accepted input
 | Input | Examples |
 | --- | --- |
 | Day | `'tue'`, `'Tue'`, `'Tuesday'`, `'weekday'`, `'weekend'`, or a list such as `['mon', 'wed']` |
 | Year | `'2020'`, `2020` |
+| Half-year | `'h1 2020'`, `'H2 2020'` |
+| Quarter | `'q1 2020'`, `'Q4 2020'` |
 | Month | `'mar 2020'`, `'Mar 2020'`, `'March 2020'` |
 | Date | `'2020-03-10'` |
 
-An invalid day, or a range that ends before it starts, throws an `Error`. A month, year or date that is not recognised matches nothing, except in `.except()`, where it throws an `Error`.
+An invalid day, or a range that ends before it starts, throws an `Error`. A period that is not recognised matches nothing, except in `.except()` and `.holidays()`, where it throws an `Error`.
 
 # Development
 `npm install` sets up the project and `npm test` builds it and runs the tests. The tests need Node 22.18 or later.

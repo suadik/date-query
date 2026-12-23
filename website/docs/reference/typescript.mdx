@@ -39,10 +39,11 @@ function countDays(days: dq.Days, period: dq.PeriodInput): number {
 | `dq.Day` | A day name |
 | `dq.DayGroup` | `'weekday'` or `'weekend'` |
 | `dq.Days` | A day, a group, or a list of them |
-| `dq.PeriodInput` | A year, month or date |
+| `dq.PeriodInput` | A year, half-year, quarter, month or date |
 | `dq.DayQuery<Result>` | A query that has its days but no period yet |
 | `dq.RangeQuery<Result>` | A query waiting for `.to()` |
 | `dq.ScheduleOptions` | What `dq.schedule()` accepts |
 | `dq.Interval` | How often a schedule repeats, such as `'2 weeks'` |
 | `dq.Schedule` | A schedule waiting for `.list()` |
 | `dq.ScheduledDate` | One date in a schedule: `{ due, date, moved }` |
+| `dq.WorkingDays` | What `dq.workingDays()` returns |

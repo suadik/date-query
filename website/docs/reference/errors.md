@@ -1,5 +1,5 @@
 ---
-description: "Finding nothing is not an error. A mistake in the day, the order of a range, a date to leave out or a schedule is."
+description: "Finding nothing is not an error. A mistake in the day, the order of a range, a date to leave out, a schedule or a working-day count is."
 ---
 
 # Errors
@@ -38,6 +38,16 @@ dq.schedule({ start: '2027-01-31', every: 'month', count: 6 }).holidays('2027-02
 
 ```js run
 dq.schedule({ start: '2027-01-02', every: 'week', count: 4 }).skipDaysOff().list()
+```
+
+## Invalid date or number of working days
+
+```js run
+dq.workingDays().next('dec 2026')
+```
+
+```js run
+dq.workingDays().add('2026-12-23', 1.5)
 ```
 
 ## Period that isn't recognised

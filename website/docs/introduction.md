@@ -27,6 +27,10 @@ You can also [leave out dates](./guide/leave-out-dates.md), such as holidays.
 
 For payments, payroll and billing, [build a schedule](./guide/build-a-schedule.md) that repeats a date and moves it off weekends and holidays.
 
+## Working days
+
+For invoices, deliveries and support deadlines, [count working days](./guide/count-working-days.md) from a date.
+
 ## Good to know
 
 - **Plain strings.** Dates come back as `YYYY-MM-DD`.
@@ -40,5 +44,6 @@ For payments, payroll and billing, [build a schedule](./guide/build-a-schedule.m
 <Card title="Playground" icon="playground" to="/playground">Try queries in the browser and see them on a calendar.</Card>
 <Card title="Find dates" icon="find" to="/guide/find-dates">Get every date, the first, the last, or a count.</Card>
 <Card title="Build a schedule" icon="schedule" to="/guide/build-a-schedule">Repeat a date for loans, payroll and subscriptions.</Card>
+<Card title="Count working days" icon="working" to="/guide/count-working-days">Find the date five working days from now.</Card>
 <Card title="API" icon="api" to="/reference/api">Every method and what it returns.</Card>
 </Cards>

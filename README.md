@@ -90,6 +90,16 @@ dq.get.all('weekday').in('mar 2026')   // Monday to Friday
 dq.get.all('weekend').in('mar 2026')   // Saturday and Sunday
 ```
 
+**Choose the weekend days**
+```
+const local = dq.withWeekend(['fri', 'sat'])
+
+local.get.all('weekend').in('mar 2026')   // Friday and Saturday
+local.get.all('weekday').in('mar 2026')   // Sunday to Thursday
+```
+
+`withWeekend()` returns a copy, so `dq` itself keeps Saturday and Sunday.
+
 **Count dates**
 ```
 dq.get.count('fri').in('2026')         // 52

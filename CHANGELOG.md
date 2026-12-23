@@ -7,9 +7,10 @@
 - `get.first()`, `get.last()` and `get.nth()` find one date: `get.last('fri').in('dec 2026')`. They return `undefined` when there is no match.
 - `get.count()` counts the matching dates.
 - Queries can match several days, `'weekday'` or `'weekend'`: `get.all(['mon', 'wed'])`.
+- `withWeekend()` sets which days are the weekend, for countries where it is not Saturday and Sunday: `dq.withWeekend(['fri', 'sat'])`.
 - `.except()` leaves out dates, months or years, such as holidays. A date that is not recognised throws an `Error`.
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-23)
 
 ### Added
 

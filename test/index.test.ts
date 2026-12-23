@@ -276,3 +276,39 @@ test('exports its types', () => {
     assert.equal(query.in(2020).length, count);
     assert.equal(first.in(2020), '2020-01-07');
 });
+
+test('uses the chosen weekend days', () => {
+    const local = dq.withWeekend(['fri', 'Saturday']);
+    const merged = (days: string[]) => days.flatMap(day => expected(day, 2026, 0, 2026, 11)).sort();
+
+    assert.deepEqual(local.get.all('weekend').in(2026), merged(['fri', 'sat']));
+    assert.deepEqual(local.get.all('weekday').in(2026), merged(['sun', 'mon', 'tue', 'wed', 'thu']));
+    assert.equal(local.get.first('weekend').in('mar 2026'), '2026-03-06');
+    assert.equal(local.get.last('weekday').in('mar 2026'), '2026-03-31');
+    assert.equal(local.get.nth(2, 'weekend').in('mar 2026'), '2026-03-07');
+    assert.equal(local.get.count('weekend').except('2026-03-06').in('mar 2026'), 7);
+    assert.deepEqual(local.get.all('mon').in(2026), dq.get.all('mon').in(2026));
+});
+
+test('accepts a weekend of one day', () => {
+    const local = dq.withWeekend('fri');
+
+    assert.deepEqual(local.get.all('weekend').in(2026), dq.get.all('fri').in(2026));
+    assert.equal(local.get.count('weekday').in(2026) + local.get.count('weekend').in(2026), 365);
+});
+
+test('keeps the default weekend when a copy changes it', () => {
+    const local = dq.withWeekend(['fri', 'sat']);
+
+    assert.deepEqual(dq.get.all('weekend').in(2026), dq.get.all(['sat', 'sun']).in(2026));
+    assert.deepEqual(local.withWeekend('sun').get.all('weekend').in(2026), dq.get.all('sun').in(2026));
+});
+
+test('rejects an invalid weekend', () => {
+    const size = { error: 'weekend should have at least one day and leave at least one weekday' };
+
+    assert.throws(() => dq.withWeekend([]), size);
+    assert.throws(() => dq.withWeekend(DAYS), size);
+    // @ts-expect-error a group is not a day
+    assert.throws(() => dq.withWeekend('weekend'), /invalid day provided/);
+});

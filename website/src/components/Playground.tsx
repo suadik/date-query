@@ -9,7 +9,7 @@ const PRESETS = [
   { label: 'Last Friday', query: "dq.get.last('fri').in('dec 2026')" },
   { label: 'Working days', query: "dq.get.count('weekday')\n  .except(['2026-12-24', '2026-12-25'])\n  .in('dec 2026')" },
   { label: 'Summer weekends', query: "dq.get.all('weekend')\n  .from('jun 2026').to('aug 2026')" },
-  { label: 'Loan payments', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })\n  .holidays(['2027-05-31'])\n  .moveTo('next working day')\n  .list()" },
+  { label: 'Installments', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })\n  .holidays(['2027-05-31'])\n  .moveTo('next working day')\n  .list()" },
   { label: 'Payday', query: "dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 12 })\n  .list()" },
   { label: 'Billing periods', query: "dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 6 })\n  .list()" },
   { label: 'Invoice due date', query: "dq.paymentTerms('30 days')\n  .moveTo('next working day')\n  .dueDate('2027-01-15')" },

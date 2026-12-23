@@ -126,7 +126,7 @@ dq.get.last('fri').except(holidays).in('dec 2026')         // '2026-12-18'
 `.except()` works with every query and also accepts months, quarters, half-years and years. It goes before `.in()` or `.from()`.
 
 # Schedules
-Repeat a date for loan repayments, payroll or subscriptions, and choose what happens on weekends and holidays.
+Repeat a date for installments, payroll or subscriptions, and choose what happens on weekends and holidays.
 
 ```
 dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })

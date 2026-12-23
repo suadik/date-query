@@ -317,10 +317,10 @@ const DAY_MS = 86_400_000;
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 const datesOf = (schedule: dq.Schedule) => schedule.list().map(({ date }) => date);
 
-test('moves loan payments to the next working day', () => {
-    const loan = dq.schedule({ start: '2027-01-31', every: 'month', count: 6 });
+test('moves installments to the next working day', () => {
+    const installments = dq.schedule({ start: '2027-01-31', every: 'month', count: 6 });
 
-    assert.deepEqual(loan.holidays(['2027-05-31']).moveTo('next working day').list(), [
+    assert.deepEqual(installments.holidays(['2027-05-31']).moveTo('next working day').list(), [
         { due: '2027-01-31', date: '2027-02-01', moved: true },
         { due: '2027-02-28', date: '2027-03-01', moved: true },
         { due: '2027-03-31', date: '2027-03-31', moved: false },
@@ -331,9 +331,9 @@ test('moves loan payments to the next working day', () => {
 });
 
 test('leaves dates where they fall until told to move or skip them', () => {
-    const loan = dq.schedule({ start: '2027-01-31', every: 'month', count: 2 }).holidays('2027-02-28');
+    const installments = dq.schedule({ start: '2027-01-31', every: 'month', count: 2 }).holidays('2027-02-28');
 
-    assert.deepEqual(loan.list(), [
+    assert.deepEqual(installments.list(), [
         { due: '2027-01-31', date: '2027-01-31', moved: false },
         { due: '2027-02-28', date: '2027-02-28', moved: false },
     ]);

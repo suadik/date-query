@@ -6,6 +6,8 @@ import { createQuery } from './query';
 import type * as query from './query';
 import { parseSchedule } from './schedule';
 import type * as schedule from './schedule';
+import { createWorkingDays } from './workingDays';
+import type * as workingDays from './workingDays';
 
 interface Getter {
     /** Find every matching date, as YYYY-MM-DD strings. */
@@ -24,6 +26,8 @@ interface DateQuery {
     get: Getter;
     /** Repeat a date, such as a payment every month. Finish with list(). */
     schedule(options: dq.ScheduleOptions): dq.Schedule;
+    /** Count forward or back in working days, which leave out weekends and any holidays you add. */
+    workingDays(): dq.WorkingDays;
     /** Make a copy that uses other weekend days, such as ["fri", "sat"]. "weekday" becomes every other day. */
     withWeekend(day: dq.Day | readonly dq.Day[]): DateQuery;
 }
@@ -46,6 +50,7 @@ function createDateQuery(weekend: ReadonlySet<number>): DateQuery {
             count: day => createQuery(parse(day), dates => dates.length),
         },
         schedule: options => parseSchedule(options, weekend),
+        workingDays: () => createWorkingDays(weekend),
         withWeekend: day => createDateQuery(parseWeekend(day)),
     };
 }
@@ -65,6 +70,7 @@ declare namespace dq {
     export type WorkingDay = schedule.WorkingDay;
     export type MoveOptions = schedule.MoveOptions;
     export type Schedule = schedule.Schedule;
+    export type WorkingDays = workingDays.WorkingDays;
     export { DateQuery, Getter };
 }
 

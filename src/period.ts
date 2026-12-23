@@ -2,10 +2,13 @@ import { formatDate, utcDate } from './dates';
 import { QueryError } from './error';
 import { monthIndex } from './names';
 
-/** A year (2020 or "2020"), a month ("mar 2020" or "March 2020") or a date ("2020-03-10"). */
+/**
+ * A year (2020 or "2020"), a half-year ("h1 2020"), a quarter ("q1 2020"), a month ("mar 2020" or "March 2020")
+ * or a date ("2020-03-10").
+ */
 export type PeriodInput = string | number;
 
-/** The first and last date of a year, a month or a single day. */
+/** The first and last date of a year, a half-year, a quarter, a month or a single day. */
 export interface Period {
     first: Date;
     last: Date;
@@ -23,9 +26,22 @@ export function parseDate(text: string): Date | undefined {
     return formatDate(date) === text ? date : undefined;
 }
 
+/** The first month (0 = January) and the number of months in "q1", "h1" or a month name. */
+function parseMonths(text: string): [first: number, length: number] | undefined {
+    const [, quarter, half] = /^(?:q([1-4])|h([12]))$/i.exec(text) ?? [];
+    if (quarter) {
+        return [(Number(quarter) - 1) * 3, 3];
+    }
+    if (half) {
+        return [(Number(half) - 1) * 6, 6];
+    }
+    const month = monthIndex(text);
+    return month === -1 ? undefined : [month, 1];
+}
+
 /**
- * Parse a year (2020 or "2020"), a month ("mar 2020" or "March 2020") or a date ("2020-03-10").
- * Returns undefined when the text is not recognised.
+ * Parse a year (2020 or "2020"), a half-year ("h1 2020"), a quarter ("q1 2020"), a month ("mar 2020" or "March 2020")
+ * or a date ("2020-03-10"). Returns undefined when the text is not recognised.
  */
 export function parsePeriod(input: PeriodInput): Period | undefined {
     if (typeof input !== 'string' && typeof input !== 'number') {
@@ -49,7 +65,11 @@ export function parsePeriod(input: PeriodInput): Period | undefined {
         return { first: utcDate(year, 0, 1), last: utcDate(year, 11, 31) };
     }
 
-    const month = monthIndex(parts[0]);
-    // Day 0 of the next month is the last day of this one.
-    return month === -1 ? undefined : { first: utcDate(year, month, 1), last: utcDate(year, month + 1, 0) };
+    const months = parseMonths(parts[0]);
+    if (!months) {
+        return undefined;
+    }
+    const [month, length] = months;
+    // Day 0 of the month after the period is its last day.
+    return { first: utcDate(year, month, 1), last: utcDate(year, month + length, 0) };
 }

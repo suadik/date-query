@@ -1,0 +1,74 @@
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 14px;
+}
+
+.presets button {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: 500 14px/1.5 var(--ifm-font-family-base);
+  cursor: pointer;
+}
+
+.presets button:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.playground {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.playground:focus-within {
+  border-color: var(--ifm-color-primary);
+}
+
+.playground textarea,
+.playground pre {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-background);
+  color: inherit;
+  font-family: var(--ifm-font-family-monospace);
+  line-height: 1.7;
+}
+
+.playground textarea {
+  outline: 0;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.playground pre {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.answer {
+  padding: 18px 20px 20px;
+}
+
+.answer p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.answer p + div {
+  max-height: 460px;
+  margin-top: 16px;
+  overflow-y: auto;
+}

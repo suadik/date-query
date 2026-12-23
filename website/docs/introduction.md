@@ -1,0 +1,39 @@
+---
+slug: /
+description: "Query dates like a database"
+---
+
+# Introduction
+
+dates-query is a small JavaScript library that finds dates by day of the week. Ask for every Tuesday in March, the last Friday of the year, or the working days between two dates.
+
+```js run calendar
+dq.get.all('tue').in('mar 2026')
+```
+
+## How a query reads
+
+Every query has three parts: what to get, which days, and when.
+
+| Part | Options |
+| --- | --- |
+| [What to get](./guide/find-dates.md) | `all` `first` `last` `nth` `count` |
+| [Which days](./guide/choose-days.md) | `'tue'` `['mon', 'wed']` `'weekday'` `'weekend'` |
+| [When](./guide/choose-a-period.md) | `.in()` or `.from().to()` |
+
+You can also [leave out dates](./guide/leave-out-dates.md), such as holidays.
+
+## Good to know
+
+- **Plain strings.** Dates come back as `YYYY-MM-DD`.
+- **Same result everywhere.** The local time zone doesn't matter.
+- **Small and typed.** There are no dependencies, and TypeScript types are included.
+
+## Next steps
+
+<Cards>
+<Card title="Installation" icon="installation" to="/installation">Add the package and run your first query.</Card>
+<Card title="Playground" icon="playground" to="/playground">Try queries in the browser and see them on a calendar.</Card>
+<Card title="Find dates" icon="find" to="/guide/find-dates">Get every date, the first, the last, or a count.</Card>
+<Card title="API" icon="api" to="/reference/api">Every method and what it returns.</Card>
+</Cards>

@@ -1,6 +1,8 @@
 # Date-Query
 Date Query is a small Javascript library for querying dates. If you have ever considered range of dates to be a mini database, then **date-query** will help you query them and get you results just like SQL does.
 
+Read the [documentation and try queries in the playground](https://suadik.github.io/date-query/).
+
 # Installation
 `npm i dates-query --save`
 
@@ -127,3 +129,5 @@ An invalid day, or a range that ends before it starts, throws an `Error`. A mont
 
 # Development
 `npm install` sets up the project and `npm test` builds it and runs the tests. The tests need Node 22.18 or later.
+
+The documentation site is in `website/` and uses [Docusaurus](https://docusaurus.io). Run `npm install` in the project, then `npm install` and `npm start` in `website/`. A code block marked `js run` shows its real result. The site is published each time `master` changes.

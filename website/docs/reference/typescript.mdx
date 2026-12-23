@@ -1,0 +1,44 @@
+---
+description: "Types come with the package, so a mistyped day shows up in your editor."
+---
+
+import Tabs from '@theme/Tabs'
+import TabItem from '@theme/TabItem'
+
+# TypeScript
+
+## Import
+
+<Tabs>
+<TabItem value="With esModuleInterop">
+
+```ts
+import dq from 'dates-query'
+```
+
+</TabItem>
+<TabItem value="Without it">
+
+```ts
+import dq = require('dates-query')
+```
+
+</TabItem>
+</Tabs>
+
+## Types
+
+```ts
+function countDays(days: dq.Days, period: dq.PeriodInput): number {
+  return dq.get.count(days).in(period)
+}
+```
+
+| Type | What it is |
+| --- | --- |
+| `dq.Day` | A day name |
+| `dq.DayGroup` | `'weekday'` or `'weekend'` |
+| `dq.Days` | A day, a group, or a list of them |
+| `dq.PeriodInput` | A year, month or date |
+| `dq.DayQuery<Result>` | A query that has its days but no period yet |
+| `dq.RangeQuery<Result>` | A query waiting for `.to()` |

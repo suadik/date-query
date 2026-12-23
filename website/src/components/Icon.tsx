@@ -1,0 +1,24 @@
+import {
+  Braces, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Download, FileType, Keyboard, Play, Search, Sparkles,
+} from 'lucide-react'
+
+const ICONS = {
+  introduction: Sparkles,
+  installation: Download,
+  playground: Play,
+  find: Search,
+  days: CalendarDays,
+  period: CalendarRange,
+  except: CalendarOff,
+  api: Braces,
+  input: Keyboard,
+  errors: CircleAlert,
+  typescript: FileType,
+}
+
+export type IconName = keyof typeof ICONS
+
+export default function Icon({ name, size = 16 }: { name: IconName, size?: number }) {
+  const Shape = ICONS[name]
+  return <Shape size={size} strokeWidth={1.8} aria-hidden="true" />
+}

@@ -1,0 +1,533 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --ifm-color-primary: #1d4ed8;
+  --ifm-color-primary-dark: #1a46c2;
+  --ifm-color-primary-darker: #1942b8;
+  --ifm-color-primary-darkest: #143697;
+  --ifm-color-primary-light: #2f5fe3;
+  --ifm-color-primary-lighter: #3a67e4;
+  --ifm-color-primary-lightest: #5d82e9;
+
+  --ifm-font-family-base: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --ifm-line-height-base: 1.75;
+  --ifm-heading-font-weight: 600;
+  --ifm-heading-color: #15181e;
+  --ifm-font-color-base: #3f444d;
+  --ifm-color-content: #3f444d;
+  --ifm-color-content-secondary: #6b717c;
+  --ifm-background-color: #fff;
+  --ifm-background-surface-color: #fff;
+  --ifm-code-font-size: 14px;
+  --ifm-pre-line-height: 24px;
+  --ifm-pre-padding: 14px 18px;
+  --ifm-navbar-height: 60px;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: #3f444d;
+  --ifm-navbar-search-input-color: #15181e;
+  --ifm-navbar-search-input-background-color: transparent;
+  --ifm-toc-border-color: var(--line);
+  --doc-sidebar-width: 304px;
+
+  --text-soft: #6b717c;
+  --line: #e7eaef;
+  --line-strong: #dde1e8;
+  --hover: #f0f3f7;
+  --code-bar: #eef4ff;
+  --code-background: #fafcff;
+  --code-line: #d3e0f8;
+  --calendar-match: #1d4ed8;
+  --calendar-match-text: #fff;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #7cb8ff;
+  --ifm-color-primary-dark: #55a3ff;
+  --ifm-color-primary-darker: #4198ff;
+  --ifm-color-primary-darkest: #0678ff;
+  --ifm-color-primary-light: #a3cdff;
+  --ifm-color-primary-lighter: #b7d8ff;
+  --ifm-color-primary-lightest: #f2f8ff;
+
+  --ifm-heading-color: #eef1f5;
+  --ifm-font-color-base: #a0a5ae;
+  --ifm-color-content: #a0a5ae;
+  --ifm-color-content-secondary: #a0a5ae;
+  --ifm-background-color: #0a0c11;
+  --ifm-background-surface-color: #0a0c11;
+  --ifm-navbar-link-color: #a0a5ae;
+  --ifm-navbar-search-input-color: #eef1f5;
+
+  --text-soft: #8a909a;
+  --line: #1a1e25;
+  --line-strong: #272c35;
+  --hover: #1e232c;
+  --code-bar: #121d2e;
+  --code-background: #0d1520;
+  --code-line: #22395a;
+  --calendar-match: #7cb8ff;
+  --calendar-match-text: #071525;
+
+  --search-local-hit-active-color: #071525;
+  --search-local-modal-background: #12161d;
+}
+
+/* Tabs across the top */
+
+.navbar {
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar__link {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.navbar__link:hover {
+  color: var(--ifm-heading-color);
+}
+
+.navbar__link svg {
+  display: none;
+}
+
+.navbar__title {
+  color: var(--ifm-heading-color);
+  font-weight: 600;
+}
+
+.navbar__logo {
+  height: 26px;
+}
+
+@media (max-width: 996px) {
+  /* The menu has the theme buttons too, so search gets this space. */
+  .theme-layout-navbar-right > [role='group'] {
+    display: none;
+  }
+
+  /* The shortcut would cover the word "Search". */
+  .navbar__search kbd {
+    display: none;
+  }
+}
+
+@media (min-width: 997px) {
+  :root {
+    --ifm-navbar-height: 48px;
+  }
+
+  .navbar {
+    padding-block: 0;
+  }
+
+  .navbar__link {
+    display: flex;
+    align-items: center;
+    height: calc(var(--ifm-navbar-height) - 1px);
+    margin-inline: 12px;
+    padding: 2px 0 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .navbar__link--active {
+    border-color: var(--ifm-color-primary);
+    color: var(--ifm-heading-color);
+  }
+
+  /* On documentation pages the sidebar has the logo, theme and search, and reaches the top of the window. */
+  .plugin-docs .navbar {
+    margin-left: var(--doc-sidebar-width);
+    padding-left: 36px;
+  }
+
+  .plugin-docs .navbar :is(.navbar__brand, .navbar__items--right) {
+    display: none;
+  }
+
+  .theme-doc-sidebar-container {
+    z-index: calc(var(--ifm-z-index-fixed) + 1);
+    clip-path: none !important;
+  }
+
+  .theme-doc-sidebar-container > div {
+    height: 100vh !important;
+  }
+}
+
+/* Page list */
+
+.menu {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.theme-doc-sidebar-item-category + .theme-doc-sidebar-item-category {
+  margin-top: 28px;
+}
+
+.theme-doc-sidebar-item-category > .menu__list-item-collapsible > .menu__link {
+  padding: 0 0 10px;
+  color: var(--ifm-heading-color);
+  font-weight: 500;
+}
+
+.menu__list-item-collapsible:hover,
+.menu__link:hover,
+.menu__link--active:not(.menu__link--sublist) {
+  background: none;
+}
+
+.menu__list .menu__list {
+  margin: 0;
+  padding: 0;
+}
+
+.menu__list .menu__list .menu__link {
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 6px 12px 6px 16px;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  color: var(--ifm-font-color-base);
+  line-height: 20px;
+}
+
+.menu__list .menu__list .menu__link:hover {
+  border-color: var(--text-soft);
+  color: var(--ifm-heading-color);
+}
+
+.menu__list .menu__list .menu__link--active,
+.menu__list .menu__list .menu__link--active:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  font-weight: 500;
+}
+
+/* Page */
+
+.docs-doc-page main > .container {
+  max-width: none;
+  padding-inline: 64px;
+}
+
+.docs-doc-page main > .container > .row {
+  display: grid;
+  grid-template-columns: minmax(0, 696px);
+  gap: 72px;
+  margin: 26px 0 56px;
+}
+
+/* Pages without an outline use its space too. */
+.docs-doc-page main > .container > .row:not(:has(.table-of-contents)) {
+  grid-template-columns: minmax(0, 960px);
+}
+
+.docs-doc-page main > .container > .row > .col {
+  /* Docusaurus caps this at 75% with !important, which only a minimum can get past. */
+  min-width: 100%;
+  padding: 0;
+}
+
+.docs-doc-page main > .container > .row > .col--3 {
+  display: none;
+}
+
+@media (min-width: 1240px) {
+  .docs-doc-page main > .container > .row:has(.table-of-contents) {
+    grid-template-columns: minmax(0, 696px) minmax(200px, 264px);
+  }
+
+  .docs-doc-page main > .container > .row > .col--3 {
+    display: block;
+  }
+}
+
+@media (max-width: 996px) {
+  .docs-doc-page main > .container {
+    padding-inline: 16px;
+  }
+
+  .theme-doc-toc-mobile {
+    display: none;
+  }
+}
+
+.page-title {
+  margin-bottom: 32px;
+}
+
+.page-title p {
+  margin: 0;
+}
+
+.page-title h1 {
+  margin: 10px 0 8px;
+  font-size: 36px;
+  letter-spacing: -0.025em;
+  line-height: 40px;
+}
+
+.page-title .page-group {
+  color: var(--ifm-color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.page-title .page-description {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.markdown h2 {
+  margin: 44px 0 16px;
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  line-height: 32px;
+}
+
+.markdown :is(p, li, td) > a:not(:has(code)) {
+  border-bottom: 1px solid var(--ifm-color-primary);
+  color: var(--ifm-heading-color);
+  font-weight: 600;
+}
+
+.markdown :is(p, li, td) > a:hover {
+  border-bottom-width: 2px;
+  text-decoration: none;
+}
+
+.markdown :not(pre) > code {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--ifm-heading-color);
+  font-size: 0.875em;
+  vertical-align: baseline;
+}
+
+.markdown strong {
+  color: var(--ifm-heading-color);
+}
+
+.markdown li::marker {
+  color: var(--text-soft);
+}
+
+/* Outline */
+
+.table-of-contents {
+  padding: 0;
+  font-size: 14px;
+}
+
+.table-of-contents::before {
+  content: 'On this page';
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ifm-heading-color);
+  font-weight: 500;
+}
+
+.table-of-contents__left-border {
+  border: 0;
+}
+
+.table-of-contents li {
+  margin: 0;
+}
+
+.table-of-contents__link {
+  padding: 4px 0 4px 16px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--ifm-font-color-base);
+  line-height: 24px;
+}
+
+.table-of-contents__link:hover {
+  color: var(--ifm-heading-color);
+}
+
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  font-weight: 500;
+}
+
+/* Code: single blocks, examples with a result, and tabs all share one frame. */
+
+.markdown > .theme-code-block,
+.code-frame,
+.theme-tabs-container {
+  position: relative;
+  margin: 20px 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--code-line);
+  border-radius: 16px;
+  background: var(--code-background);
+}
+
+.theme-code-block {
+  background: none;
+  box-shadow: none;
+}
+
+:is(.code-frame, .theme-tabs-container) .theme-code-block {
+  margin: 0;
+  border-radius: 0;
+}
+
+/* Lets the copy button sit in the frame's bar. */
+:is(.code-frame, .theme-tabs-container) .theme-code-block > div {
+  position: static;
+}
+
+.theme-code-block pre {
+  background: none !important;
+}
+
+.theme-code-block [class*='buttonGroup'] {
+  top: 5px;
+  right: 10px;
+}
+
+.theme-code-block [class*='buttonGroup'] button {
+  padding: 5px;
+  border-color: var(--code-line);
+  border-radius: 8px;
+  background: var(--code-background);
+  color: var(--ifm-color-primary);
+  opacity: 1;
+}
+
+.theme-code-block [class*='wordWrapButton'],
+.theme-code-block button[title='Toggle word wrap'] {
+  display: none;
+}
+
+.theme-tabs-container .tabs {
+  height: 38px;
+  padding: 0 12px;
+  background: var(--code-bar);
+}
+
+.theme-tabs-container .tabs__item {
+  align-items: center;
+  height: 38px;
+  padding: 2px 6px 0;
+  border-bottom-width: 2px;
+  border-radius: 0;
+  color: var(--ifm-font-color-base);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.theme-tabs-container .tabs__item + .tabs__item {
+  margin-left: 4px;
+}
+
+.theme-tabs-container .tabs__item--active {
+  color: var(--ifm-color-primary);
+}
+
+/* Takes back the space Docusaurus puts under the tabs. */
+.theme-tabs-container [role='tabpanel'] {
+  margin-top: calc(-1 * 1rem);
+}
+
+/* Lets a long result wrap between dates, not inside one. */
+.code-frame .token.string {
+  white-space: nowrap;
+}
+
+.theme-admonition {
+  border: 1px solid var(--code-line);
+  border-radius: 16px;
+  background: var(--code-background);
+  box-shadow: none;
+  color: inherit;
+}
+
+/* Tables with a line under each row, and no boxes. */
+
+.markdown table {
+  display: table;
+  width: 100%;
+  font-size: 15px;
+}
+
+.markdown :is(table, thead, tr, th, td) {
+  border-inline: 0;
+  border-color: var(--line-strong);
+  background: none;
+}
+
+.markdown table,
+.markdown thead tr {
+  border-block: 0;
+}
+
+.markdown :is(th, td) {
+  padding: 10px 16px 10px 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line-strong);
+  text-align: left;
+}
+
+.markdown th {
+  color: var(--ifm-heading-color);
+  font-weight: 600;
+}
+
+/* Previous and next page, in one bar */
+
+.theme-doc-footer {
+  margin-top: 48px;
+  font-size: 14px;
+}
+
+.pagination-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+}
+
+.pagination-nav__link {
+  padding: 12px 20px;
+  border: 0;
+  line-height: 22px;
+}
+
+.pagination-nav__link--next {
+  margin-left: auto;
+}
+
+.pagination-nav__link:hover .pagination-nav__label {
+  color: var(--ifm-color-primary);
+}
+
+.pagination-nav__label {
+  color: var(--ifm-heading-color);
+  font-size: 14px;
+}
+
+.pagination-nav__sublabel {
+  font-size: 13px;
+}
+
+/* Search matches, in the list of results and on the page */
+
+mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 28%, transparent);
+  color: inherit;
+}

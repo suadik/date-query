@@ -24,6 +24,7 @@ const sidebars: SidebarsConfig = {
         page('guide/choose-days', 'days'),
         page('guide/choose-a-period', 'period'),
         page('guide/leave-out-dates', 'except'),
+        page('guide/build-a-schedule', 'schedule'),
       ],
     },
     {

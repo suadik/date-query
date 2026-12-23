@@ -23,6 +23,10 @@ Every query has three parts: what to get, which days, and when.
 
 You can also [leave out dates](./guide/leave-out-dates.md), such as holidays.
 
+## Schedules
+
+For payments, payroll and billing, [build a schedule](./guide/build-a-schedule.md) that repeats a date and moves it off weekends and holidays.
+
 ## Good to know
 
 - **Plain strings.** Dates come back as `YYYY-MM-DD`.
@@ -35,5 +39,6 @@ You can also [leave out dates](./guide/leave-out-dates.md), such as holidays.
 <Card title="Installation" icon="installation" to="/installation">Add the package and run your first query.</Card>
 <Card title="Playground" icon="playground" to="/playground">Try queries in the browser and see them on a calendar.</Card>
 <Card title="Find dates" icon="find" to="/guide/find-dates">Get every date, the first, the last, or a count.</Card>
+<Card title="Build a schedule" icon="schedule" to="/guide/build-a-schedule">Repeat a date for loans, payroll and subscriptions.</Card>
 <Card title="API" icon="api" to="/reference/api">Every method and what it returns.</Card>
 </Cards>

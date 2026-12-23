@@ -1,13 +1,14 @@
 import type { DateQuery } from 'dates-query'
 
 /**
- * Runs the small part of JavaScript that queries need: strings, numbers, lists, `const` and method calls.
+ * Runs the small part of JavaScript that queries need: strings, numbers, booleans, lists, objects,
+ * `const` and method calls.
  * Text from the playground is never passed to eval().
  *
  * With `showCounted`, get.count() returns the dates it counted, so that they can be drawn.
  */
 export function runQuery(source: string, dq: DateQuery, showCounted = false): unknown {
-  const TOKEN = /\s+|\/\/[^\n]*|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\d+|[A-Za-z_$][\w$]*|[()[\].,;=])/y
+  const TOKEN = /\s+|\/\/[^\n]*|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\d+|[A-Za-z_$][\w$]*|[()[\]{}:.,;=])/y
   const tokens: string[] = []
   while (TOKEN.lastIndex < source.length) {
     const start = TOKEN.lastIndex
@@ -22,7 +23,7 @@ export function runQuery(source: string, dq: DateQuery, showCounted = false): un
     }
   }
 
-  const variables = new Map<string, unknown>([['dq', dq]])
+  const variables = new Map<string, unknown>([['dq', dq], ['true', true], ['false', false]])
   const isName = (token?: string) => /^[A-Za-z_$]/.test(token || '')
   let position = 0
 
@@ -35,16 +36,25 @@ export function runQuery(source: string, dq: DateQuery, showCounted = false): un
     return token
   }
 
-  function readList(close: string): unknown[] {
-    const items: unknown[] = []
+  function readList<Item>(close: string, readItem: () => Item): Item[] {
+    const items: Item[] = []
     while (tokens[position] !== close) {
-      items.push(readValue())
+      items.push(readItem())
       if (tokens[position] !== close) {
         take(position < tokens.length ? ',' : close)
       }
     }
     take(close)
     return items
+  }
+
+  function readEntry(): [string, unknown] {
+    const name = take()
+    if (!isName(name)) {
+      throw new SyntaxError(name ? `expected a name before "${name}"` : 'the query is not finished')
+    }
+    take(':')
+    return [name, readValue()]
   }
 
   function readValue(): unknown {
@@ -59,7 +69,10 @@ export function runQuery(source: string, dq: DateQuery, showCounted = false): un
       return Number(token)
     }
     if (token === '[') {
-      return readList(']')
+      return readList(']', readValue)
+    }
+    if (token === '{') {
+      return Object.fromEntries(readList('}', readEntry))
     }
     if (!isName(token)) {
       throw new SyntaxError(`unexpected "${token}"`)
@@ -89,7 +102,7 @@ export function runQuery(source: string, dq: DateQuery, showCounted = false): un
         continue
       }
       take('(')
-      value = member(...readList(')'))
+      value = member(...readList(')', readValue))
       path += '()'
     }
     return value
@@ -114,14 +127,24 @@ export function runQuery(source: string, dq: DateQuery, showCounted = false): un
   return result
 }
 
+function formatItem(value: unknown): string {
+  if (value !== null && typeof value === 'object') {
+    return `{ ${Object.entries(value).map(([name, item]) => `${name}: ${formatItem(item)}`).join(', ')} }`
+  }
+  return typeof value === 'string' ? `'${value}'` : String(value)
+}
+
 /** Write a result the way it would look in JavaScript. */
 export function formatResult(value: unknown, limit = Infinity): string {
   if (Array.isArray(value)) {
-    const items = value.slice(0, limit).map(item => `'${item}'`)
+    const items = value.slice(0, limit).map(formatItem)
     if (value.length > limit) {
       items.push(`... ${value.length - limit} more`)
     }
+    if (typeof value[0] === 'object') {
+      return `[\n  ${items.join(',\n  ')}\n]`
+    }
     return items.length ? `[ ${items.join(', ')} ]` : '[]'
   }
-  return typeof value === 'string' ? `'${value}'` : String(value)
+  return formatItem(value)
 }

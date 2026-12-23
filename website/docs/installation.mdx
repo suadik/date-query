@@ -1,0 +1,68 @@
+---
+description: Install dates-query and run your first query.
+---
+
+import Tabs from '@theme/Tabs'
+import TabItem from '@theme/TabItem'
+
+# Installation
+
+## Add the package
+
+<Tabs>
+<TabItem value="npm">
+
+```sh
+npm install dates-query
+```
+
+</TabItem>
+<TabItem value="pnpm">
+
+```sh
+pnpm add dates-query
+```
+
+</TabItem>
+<TabItem value="yarn">
+
+```sh
+yarn add dates-query
+```
+
+</TabItem>
+<TabItem value="bun">
+
+```sh
+bun add dates-query
+```
+
+</TabItem>
+</Tabs>
+
+## Load it
+
+<Tabs>
+<TabItem value="ES modules">
+
+```js
+import dq from 'dates-query'
+```
+
+</TabItem>
+<TabItem value="CommonJS">
+
+```js
+const dq = require('dates-query')
+```
+
+</TabItem>
+</Tabs>
+
+In TypeScript, the `import` form needs `esModuleInterop`. See [TypeScript](./reference/typescript.mdx) for the form that works without it.
+
+## Run your first query
+
+```js run
+dq.get.last('fri').in('dec 2026')
+```

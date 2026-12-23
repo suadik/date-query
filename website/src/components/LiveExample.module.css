@@ -1,0 +1,32 @@
+.bar {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 56px 0 18px;
+  background: var(--code-bar);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bar a {
+  margin-left: auto;
+}
+
+/* The result */
+.example > :nth-child(3) {
+  border-top: 1px solid var(--code-line);
+}
+
+.example > :nth-child(3) code {
+  white-space: pre-wrap;
+}
+
+/* The query is the part worth copying. */
+.example > :nth-child(3) button {
+  display: none;
+}
+
+.calendar {
+  padding: 18px;
+  border-top: 1px solid var(--code-line);
+}

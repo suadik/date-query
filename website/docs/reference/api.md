@@ -1,0 +1,29 @@
+---
+description: "Everything is on the one object you import, dq."
+---
+
+# API
+
+## dq.get
+
+| Method | The query returns |
+| --- | --- |
+| `all(days)` | `string[]`, in date order |
+| `first(days)` | `string` or `undefined` |
+| `last(days)` | `string` or `undefined` |
+| `nth(n, days)` | `string` or `undefined`, counting from 1 |
+| `count(days)` | `number` |
+
+See [accepted input](./accepted-input.md) for the days you can pass.
+
+## Finish the query
+
+| Method | What it does |
+| --- | --- |
+| `.in(period)` | Searches one period and returns the result. |
+| `.from(start).to(end)` | Searches a range, including both ends, and returns the result. |
+| `.except(periods)` | Leaves out one period or a list of them. Goes before the other two, and can be repeated. |
+
+## dq.withWeekend(days)
+
+Returns a copy of `dq` that uses other weekend days. Pass one day or a list, and leave at least one weekday.

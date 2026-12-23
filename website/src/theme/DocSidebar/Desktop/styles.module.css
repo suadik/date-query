@@ -1,0 +1,71 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px 0 32px;
+}
+
+.search {
+  padding: 20px 28px 14px;
+}
+
+.search > div {
+  margin: 0;
+}
+
+.search > div > span {
+  width: 100%;
+}
+
+.search input {
+  width: 100%;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: none;
+  font-size: 14px;
+}
+
+.search kbd {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The search box puts its results on the right by default. That side is outside the window here. */
+.search [class*='dropdownMenu'] {
+  right: auto !important;
+  left: 0 !important;
+}
+
+.pages {
+  min-height: 0;
+  padding: 14px 20px 32px 32px !important;
+}
+
+.repository {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 28px 18px 32px;
+  border-top: 1px solid var(--line);
+  color: var(--ifm-heading-color);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.repository:hover {
+  text-decoration: none;
+}
+
+.repository span + span {
+  margin-left: auto;
+  color: var(--text-soft);
+  font-weight: 400;
+}

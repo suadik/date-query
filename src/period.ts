@@ -26,6 +26,15 @@ export function parseDate(text: string): Date | undefined {
     return formatDate(date) === text ? date : undefined;
 }
 
+/** Parse a date from a caller, who can pass anything in JavaScript. */
+export function readDate(text: string): Date {
+    const date = typeof text === 'string' ? parseDate(text) : undefined;
+    if (!date) {
+        throw new QueryError('date should be a date such as "2027-01-31"');
+    }
+    return date;
+}
+
 /** The first month (0 = January) and the number of months in "q1", "h1" or a month name. */
 function parseMonths(text: string): [first: number, length: number] | undefined {
     const [, quarter, half] = /^(?:q([1-4])|h([12]))$/i.exec(text) ?? [];

@@ -1,8 +1,8 @@
-import { addDays, formatDate } from './dates';
+import { addDays, checkYear, formatDate } from './dates';
 import { QueryError } from './error';
 import { isExcluded, parseExclusions } from './exclusions';
 import type { Exclusion } from './exclusions';
-import { parseDate } from './period';
+import { readDate } from './period';
 import type { PeriodInput } from './period';
 
 export interface WorkingDays {
@@ -21,14 +21,6 @@ export interface WorkingDays {
     isWorkingDay(date: string): boolean;
 }
 
-function readDate(text: string): Date {
-    const date = typeof text === 'string' ? parseDate(text) : undefined;
-    if (!date) {
-        throw new QueryError('date should be a date such as "2027-01-31"');
-    }
-    return date;
-}
-
 /** `weekend` holds the numbers (0 = Sunday) of the weekend days. */
 export function createWorkingDays(weekend: ReadonlySet<number>, holidays: readonly Exclusion[] = []): WorkingDays {
     const isWorking = (date: Date) => !weekend.has(date.getUTCDay()) && !isExcluded(formatDate(date), holidays);
@@ -41,12 +33,8 @@ export function createWorkingDays(weekend: ReadonlySet<number>, holidays: readon
 
         const step = Math.sign(days);
         for (let left = Math.abs(days); left > 0;) {
-            date = addDays(date, step);
-            const year = date.getUTCFullYear();
-            // YYYY-MM-DD can't hold other years. This also ends a search when every day is a holiday.
-            if (year < 0 || year > 9999) {
-                throw new QueryError('no such working day in the years 0000 to 9999');
-            }
+            // This also ends a search when every day is a holiday.
+            date = checkYear(addDays(date, step), 'no such working day in the years 0000 to 9999');
             if (isWorking(date)) {
                 left--;
             }

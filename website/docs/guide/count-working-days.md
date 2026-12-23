@@ -36,6 +36,8 @@ dq::working_days()
     .add("2026-12-31", -5)?
 ```
 
+For terms in calendar days, such as 30 days, [work out due dates](./work-out-due-dates.md) instead.
+
 ## Next or previous working day
 
 ```js run

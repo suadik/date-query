@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.4.0 (unreleased)
+## 1.5.0 (unreleased)
+
+### Added
+
+- Schedules can repeat on a day of the week in each month, such as payday on the last Friday: `dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 12 })`.
+- `dq.billingPeriods()` gives the start, end and number of days of each period, for subscriptions and part-month charges.
+- `dq.paymentTerms()` works out when an invoice is due and can move it to a working day: `dq.paymentTerms('30 days').moveTo('next working day').dueDate('2027-01-15')`. Terms can also count from the end of the month: `'30 days from month end'`.
+
+## 1.4.0 (2026-12-23)
 
 ### Added
 

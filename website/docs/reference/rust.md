@@ -28,10 +28,13 @@ if let Some(date) = friday {
 | `dq::Periods` | One period or a list of them, for dates to leave out |
 | `dq::DayQuery<T>` | A query that has its days but no period yet |
 | `dq::RangeQuery<T>` | A query waiting for `.to()` |
-| `dq::Interval` | How often a schedule repeats, such as `"2 weeks"` |
+| `dq::Interval` | How often a schedule or billing period repeats, such as `"2 weeks"` |
 | `dq::Schedule` | A schedule waiting for `.list()` |
 | `dq::ScheduledDate` | One date in a schedule, with `due`, `date` and `moved()` |
 | `dq::WorkingDay` | Which way to move a date, `Next` or `Previous` |
+| `dq::BillingPeriods` | Billing periods waiting for `.list()` |
+| `dq::BillingPeriod` | One period, with `start`, `end` and `days` |
+| `dq::PaymentTerms` | Payment terms waiting for `.due_date()` |
 | `dq::WorkingDays` | What `dq::working_days()` returns |
 | `dq::DateQuery` | What `dq::with_weekend()` returns |
 | `dq::Error` | What went wrong |
@@ -68,15 +71,21 @@ match dq::all("tue").within("2026-03") {
 | `InvalidRange` | The range ends before it starts |
 | `InvalidNth` | `nth` was given 0 |
 | `InvalidWeekend` | The weekend is empty or takes up the whole week |
-| `InvalidStart` | The start of a schedule is not a date |
-| `InvalidInterval` | The interval of a schedule is not recognised |
-| `InvalidCount` | The count of a schedule is 0 |
+| `InvalidStart` | The start of a schedule or of billing periods is not a date |
+| `InvalidInterval` | The interval of a schedule or of billing periods is not recognised |
+| `InvalidCount` | The count of a schedule or of billing periods is 0 |
 | `InvalidDayOfMonth` | `.day()` was given a number that is not from 1 to 31 |
 | `UnusedDayOfMonth` | `.day()` was used with days or weeks |
 | `StartNotOnDay` | The schedule starts on another day than the one in `.day()` |
+| `InvalidWeekday` | `.on()` was given something other than a position and a day, such as `"last fri"` |
+| `UnusedWeekday` | `.on()` was used with days or weeks |
+| `DayAndWeekday` | `.day()` and `.on()` were used together |
 | `NoWorkingDayInMonth` | `.move_within_month()` found no working day in the month |
 | `ScheduleOutOfRange` | The schedule goes past the year 9999, or never lands on a working day |
-| `InvalidDate` | The date to count working days from is not a date |
+| `BillingPeriodOutOfRange` | The billing periods go past the year 9999 |
+| `InvalidTerms` | The payment terms are not recognised |
+| `DueDateOutOfRange` | The due date is outside the years 0000 to 9999 |
+| `InvalidDate` | The date on an invoice, or the date to count working days from, is not a date |
 | `WorkingDayOutOfRange` | The working day is outside the years 0000 to 9999 |
 
 ## Coming from the npm package
@@ -87,6 +96,9 @@ match dq::all("tue").within("2026-03") {
 | `.in(period)` | `.within(period)`, because `in` is a reserved word |
 | `dq.schedule({ start, every, count })` | `dq::schedule(start, every, count)` |
 | `day: 31` | `.day(31)` |
+| `on: 'last fri'` | `.on("last fri")` |
+| `dq.billingPeriods({ start, every, count })` | `dq::billing_periods(start, every, count)` |
+| `dq.paymentTerms(terms).dueDate(date)` | `dq::payment_terms(terms).due_date(date)` |
 | `.moveTo('next working day')` | `.move_to(WorkingDay::Next)` |
 | `{ sameMonth: true }` | `.move_within_month(WorkingDay::Next)` |
 | `moved` | `moved()` |

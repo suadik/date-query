@@ -146,10 +146,45 @@ dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })
 - `.skipDaysOff()` drops weekends and holidays and adds dates at the end to keep the count. `.skipHolidays()` drops only holidays.
 - With none of these, dates stay where they fall.
 
+To repeat on a day of the week in each month, such as payday, use `on`:
+
+```
+dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 3 }).list()
+// due 2027-01-29, 2027-02-26 and 2027-03-26
+```
+
+`on` takes `first`, `second`, `third`, `fourth` or `last`, then a day, `weekday` or `weekend`. The schedule begins on the first such day that is not before `start`.
+
 The [schedule guide](https://suadik.github.io/date-query/guide/build-a-schedule) has more examples.
 
+# Billing periods
+Get the start, end and number of days of each period, for subscriptions and part-month charges.
+
+```
+dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 3 }).list()
+
+[
+  { start: '2027-01-15', end: '2027-02-14', days: 31 },
+  { start: '2027-02-15', end: '2027-03-14', days: 28 },
+  { start: '2027-03-15', end: '2027-04-14', days: 31 }
+]
+```
+
+# Invoice due dates
+Set your payment terms once, then ask for the due date of each invoice.
+
+```
+const terms = dq.paymentTerms('30 days')
+  .holidays(['2027-02-15'])
+  .moveTo('next working day')
+
+terms.dueDate('2027-01-15')        // '2027-02-16'
+```
+
+Use `'30 days from month end'` to count from the end of the month the invoice is in. Without `.moveTo()`, due dates stay where they fall.
+
 # Working days
-Count in working days for invoices, deliveries and support deadlines.
+Count in working days for deliveries and support deadlines.
 
 ```
 const work = dq.workingDays().holidays(['2026-12-25'])

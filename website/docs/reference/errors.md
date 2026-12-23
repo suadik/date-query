@@ -1,5 +1,5 @@
 ---
-description: "Finding nothing is not an error. A mistake in the day, the order of a range, a date to leave out, a schedule or a working-day count is."
+description: "Finding nothing is not an error. A mistake in the day, the order of a range, a date to leave out, a schedule or another calculation is."
 ---
 
 # Errors
@@ -12,7 +12,7 @@ Mistakes throw an `Error`, from the step that has the mistake.
 
 <For lang="rust">
 
-Mistakes come back as an `Err` with a `dq::Error`, from the step that finishes the query, schedule or count. `dq::with_weekend()` returns its own. See [error values](./rust.md#error-values) to handle each one.
+Mistakes come back as an `Err` with a `dq::Error`, from the step that finishes the query, schedule or other calculation. `dq::with_weekend()` returns its own. See [error values](./rust.md#error-values) to handle each one.
 
 </For>
 
@@ -54,6 +54,35 @@ dq.schedule({ start: '2027-01-31', every: 'fortnight', count: 6 })
 
 ```rust run
 dq::schedule("2027-01-31", "fortnight", 6).list()?
+```
+
+## Invalid day of the week in a month
+
+A month doesn't always have a fifth Friday, so use `last` for the final one.
+
+```js run
+dq.schedule({
+  start: '2027-01-01',
+  every: 'month',
+  on: 'fifth fri',
+  count: 3,
+})
+```
+
+```rust run
+dq::schedule("2027-01-01", "month", 3)
+    .on("fifth fri")
+    .list()?
+```
+
+## Invalid payment terms
+
+```js run
+dq.paymentTerms('net 30')
+```
+
+```rust run
+dq::payment_terms("net 30").due_date("2027-01-15")?
 ```
 
 ## Invalid holiday

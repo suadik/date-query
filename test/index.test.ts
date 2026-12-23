@@ -582,3 +582,211 @@ test('returns nothing for a quarter or half-year that does not exist', () => {
         assert.deepEqual(dq.get.all('tue').in(period), []);
     }
 });
+
+const HOLIDAYS = ['2024-12-25', '2024-12-26', '2025-01-01', '2025-04-18', '2025-04-21'];
+const isWorkingTime = (time: number) =>
+    ![0, 6].includes(new Date(time).getUTCDay()) && !HOLIDAYS.includes(iso(time));
+
+test('repeats on a day of the week in each month', () => {
+    const on = (day: dq.MonthDay, start = '2027-01-01', every: dq.Interval = 'month') =>
+        datesOf(dq.schedule({ start, every, on: day, count: 3 }));
+
+    assert.deepEqual(on('last fri'), ['2027-01-29', '2027-02-26', '2027-03-26']);
+    assert.deepEqual(on('2nd tue'), ['2027-01-12', '2027-02-09', '2027-03-09']);
+    assert.deepEqual(on('Second Tuesday'), on('2nd tue'));
+    assert.deepEqual(on('first weekday'), ['2027-01-01', '2027-02-01', '2027-03-01']);
+    assert.deepEqual(on('last weekday'), ['2027-01-29', '2027-02-26', '2027-03-31']);
+    assert.deepEqual(on('4th thu', '2027-11-01', 'year'), ['2027-11-25', '2028-11-23', '2029-11-22']);
+});
+
+test('starts on the first day of the week that is not before the start', () => {
+    const on = (start: string, every: dq.Interval) =>
+        datesOf(dq.schedule({ start, every, on: 'last fri', count: 2 }));
+
+    assert.deepEqual(on('2027-01-29', 'month'), ['2027-01-29', '2027-02-26']);
+    assert.deepEqual(on('2027-01-30', 'month'), ['2027-02-26', '2027-03-26']);
+    // The start still sets which months are used.
+    assert.deepEqual(on('2027-01-30', '3 months'), ['2027-04-30', '2027-07-30']);
+});
+
+test('moves and skips dates that repeat on a day of the week', () => {
+    const payroll = dq.schedule({ start: '2026-12-01', every: 'month', on: 'last fri', count: 2 }).holidays('2026-12-25');
+
+    assert.deepEqual(payroll.moveTo('previous working day').list(), [
+        { due: '2026-12-25', date: '2026-12-24', moved: true },
+        { due: '2027-01-29', date: '2027-01-29', moved: false },
+    ]);
+    assert.deepEqual(datesOf(payroll.skipDaysOff()), ['2027-01-29', '2027-02-26']);
+});
+
+test('uses the chosen weekend for a weekday in each month', () => {
+    const local = dq.withWeekend(['fri', 'sat']);
+    const on = (day: dq.MonthDay) => datesOf(local.schedule({ start: '2027-04-01', every: 'month', on: day, count: 2 }));
+
+    assert.deepEqual(on('last weekday'), ['2027-04-29', '2027-05-31']);
+    assert.deepEqual(on('first weekend'), ['2027-04-02', '2027-05-01']);
+});
+
+test('splits time into billing periods', () => {
+    const list = (options: dq.BillingPeriodOptions) => dq.billingPeriods(options).list();
+
+    assert.deepEqual(list({ start: '2027-01-15', every: 'month', count: 3 }), [
+        { start: '2027-01-15', end: '2027-02-14', days: 31 },
+        { start: '2027-02-15', end: '2027-03-14', days: 28 },
+        { start: '2027-03-15', end: '2027-04-14', days: 31 },
+    ]);
+    assert.deepEqual(list({ start: '2027-01-31', every: 'month', count: 3 }), [
+        { start: '2027-01-31', end: '2027-02-27', days: 28 },
+        { start: '2027-02-28', end: '2027-03-30', days: 31 },
+        { start: '2027-03-31', end: '2027-04-29', days: 30 },
+    ]);
+    assert.deepEqual(list({ start: '2027-02-28', every: 'month', day: 31, count: 2 }), [
+        { start: '2027-02-28', end: '2027-03-30', days: 31 },
+        { start: '2027-03-31', end: '2027-04-29', days: 30 },
+    ]);
+    assert.deepEqual(list({ start: '2028-01-01', every: 'year', count: 1 }), [
+        { start: '2028-01-01', end: '2028-12-31', days: 366 },
+    ]);
+    assert.deepEqual(list({ start: '2027-01-01', every: 'day', count: 1 }), [
+        { start: '2027-01-01', end: '2027-01-01', days: 1 },
+    ]);
+});
+
+test('works out when invoices are due', () => {
+    const net30 = dq.paymentTerms('30 days');
+    assert.equal(net30.dueDate('2027-01-15'), '2027-02-14');
+    assert.equal(net30.moveTo('next working day').dueDate('2027-01-15'), '2027-02-15');
+    assert.equal(net30.moveTo('previous working day').dueDate('2027-01-15'), '2027-02-12');
+    assert.equal(net30.holidays('2027-02-15').moveTo('next working day').dueDate('2027-01-15'), '2027-02-16');
+    assert.equal(net30.holidays('2027-02-14').dueDate('2027-01-15'), '2027-02-14');
+
+    const monthEnd = dq.paymentTerms('30 days from month end');
+    assert.equal(monthEnd.dueDate('2027-01-15'), '2027-03-02');
+    assert.equal(monthEnd.dueDate('2027-01-31'), '2027-03-02');
+    assert.equal(dq.paymentTerms('0 days from month end').dueDate('2028-02-10'), '2028-02-29');
+    assert.equal(dq.paymentTerms('1 day').dueDate('2027-12-31'), '2028-01-01');
+    assert.equal(dq.paymentTerms('0 days').dueDate('2027-01-15'), '2027-01-15');
+});
+
+test('keeps moved invoice dates in the same month and uses the chosen weekend', () => {
+    const terms = dq.paymentTerms('0 days from month end');
+
+    assert.equal(terms.moveTo('next working day').dueDate('2027-01-10'), '2027-02-01');
+    assert.equal(terms.moveTo('next working day', { sameMonth: true }).dueDate('2027-01-10'), '2027-01-29');
+
+    const local = dq.withWeekend(['fri', 'sat']).paymentTerms('0 days').moveTo('next working day');
+    assert.equal(local.dueDate('2027-01-01'), '2027-01-03');
+    assert.equal(local.dueDate('2027-01-03'), '2027-01-03');
+});
+
+test('changes payment terms without changing the original', () => {
+    const base = dq.paymentTerms('30 days');
+    const moved = base.moveTo('next working day');
+
+    assert.equal(moved.holidays('2027-02-15').holidays('2027-02-16').dueDate('2027-01-15'), '2027-02-17');
+    assert.equal(moved.dueDate('2027-01-15'), '2027-02-15');
+    assert.equal(base.dueDate('2027-01-15'), '2027-02-14');
+});
+
+for (const zone of ZONES) {
+    test(`billing dates match the calendar in ${zone}`, () => {
+        process.env.TZ = zone;
+        const calendar: number[] = [];
+        for (let time = Date.UTC(2024, 0, 1); time < Date.UTC(2026, 6, 1); time += DAY_MS) calendar.push(time);
+        const monthOf = (time: number) => iso(time).slice(0, 7);
+        const dates = calendar.map(iso);
+        const months = new Map<string, number[]>();
+        for (const time of calendar) months.set(monthOf(time), [...months.get(monthOf(time)) ?? [], time]);
+        const positions = [['first', 0], ['2nd', 1], ['third', 2], ['4th', 3], ['last', -1]] as const;
+        const terms = [0, 1, 14, 30, 60, 90].map(days => ({
+            days,
+            plain: dq.paymentTerms(`${days} days`),
+            monthEnd: dq.paymentTerms(`${days} days from month end`).holidays(HOLIDAYS).moveTo('next working day'),
+        }));
+
+        const weekdays = DAYS.flatMap((day, number) => positions.map(([name, index]) => ({
+            on: `${name} ${day}` as const,
+            matches: [...months.values()]
+                .map(times => iso(times.filter(time => new Date(time).getUTCDay() === number).at(index)!)),
+        })));
+
+        for (const start of calendar.slice(0, 366)) {
+            for (const { on, matches } of weekdays) {
+                assert.deepEqual(
+                    datesOf(dq.schedule({ start: iso(start), every: 'month', on, count: 3 })),
+                    matches.filter(date => date >= iso(start)).slice(0, 3),
+                );
+            }
+
+            const starts = datesOf(dq.schedule({ start: iso(start), every: 'month', count: 7 }));
+            const periods = dq.billingPeriods({ start: iso(start), every: 'month', count: 6 }).list();
+            assert.deepEqual(periods.map(period => period.start), starts.slice(0, 6));
+            periods.forEach(({ start: from, end, days }, index) => {
+                const inside = dates.filter(date => date >= from && date < starts[index + 1]);
+                assert.equal(end, inside.at(-1));
+                assert.equal(days, inside.length);
+            });
+
+            const lastOfMonth = months.get(monthOf(start))!.at(-1)!;
+            for (const { days, plain, monthEnd } of terms) {
+                assert.equal(plain.dueDate(iso(start)), iso(start + days * DAY_MS));
+                let due = lastOfMonth + days * DAY_MS;
+                while (!isWorkingTime(due)) due += DAY_MS;
+                assert.equal(monthEnd.dueDate(iso(start)), iso(due));
+            }
+        }
+    });
+}
+
+test('rejects an invalid day of the week in a month', () => {
+    const invalid = (options: object, error: string) =>
+        assert.throws(() => dq.schedule({ start: '2027-01-01', every: 'month', count: 3, ...options }), { error });
+
+    for (const on of ['fri', 'last', 'fifth fri', '5th fri', '0 fri', 'last fri mar', '', 5, null]) {
+        invalid({ on }, 'on should be "first", "second", "third", "fourth" or "last" and a day, such as "last fri"');
+    }
+    invalid({ on: 'last fry' }, 'invalid day provided, use a name such as "tue" or "Tuesday"');
+    invalid({ on: 'last fri', every: '2 weeks' }, 'on only works with months and years');
+    invalid({ on: 'last fri', day: 31 }, 'use day or on, not both');
+    // @ts-expect-error there is not always a fifth one
+    assert.throws(() => dq.schedule({ start: '2027-01-01', every: 'month', on: '5th fri', count: 3 }));
+    assert.throws(
+        () => dq.schedule({ start: '9999-12-31', every: 'month', on: 'last thu', count: 1 }).list(),
+        /outside the years/,
+    );
+});
+
+test('rejects invalid billing periods', () => {
+    const invalid = (options: object, error: string) =>
+        assert.throws(() => dq.billingPeriods({ start: '2027-01-31', every: 'month', count: 3, ...options }), { error });
+
+    invalid({ start: 'jan 2027' }, 'start should be a date such as "2027-01-31"');
+    invalid({ every: 'fortnight' }, 'every should be an interval such as "month" or "2 weeks"');
+    invalid({ count: 0 }, 'count should be a whole number, 1 or more');
+    invalid({ day: 30 }, 'start should fall on day 30, or on the last day of a shorter month');
+    invalid({ every: 'week', day: 31 }, 'day only works with months and years');
+    assert.throws(
+        () => dq.billingPeriods({ start: '9999-12-01', every: 'month', count: 1 }).list(),
+        { error: 'billing periods go outside the years 0000 to 9999' },
+    );
+});
+
+test('rejects invalid payment terms', () => {
+    const error = { error: 'terms should be written as "30 days" or "30 days from month end"' };
+    for (const terms of ['net 30', '30', '-1 days', '1.5 days', '30 days from month', 'month end', '', 30, undefined]) {
+        assert.throws(() => dq.paymentTerms(terms as dq.Terms), error);
+    }
+
+    const terms = dq.paymentTerms('30 days');
+    for (const date of ['2027-02-29', 'jan 2027', '', 2027, undefined]) {
+        assert.throws(() => terms.dueDate(date as string), { error: 'date should be a date such as "2027-01-31"' });
+    }
+    assert.throws(() => terms.holidays('2027-02-30'), { error: 'invalid holiday: "2027-02-30"' });
+    // @ts-expect-error not a direction
+    assert.throws(() => terms.moveTo('next day'), /moveTo should be/);
+
+    const range = { error: 'due date goes outside the years 0000 to 9999' };
+    assert.throws(() => terms.dueDate('9999-12-31'), range);
+    assert.throws(() => dq.paymentTerms('99999999999999999999 days').dueDate('2027-01-01'), range);
+    assert.throws(() => terms.holidays(9999).moveTo('next working day').dueDate('9998-12-31'), range);
+});

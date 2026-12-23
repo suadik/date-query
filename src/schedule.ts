@@ -1,17 +1,16 @@
-import { addDays, formatDate, utcDate } from './dates';
-import { QueryError } from './error';
+import { formatDate } from './dates';
 import { isExcluded, parseExclusions } from './exclusions';
 import type { Exclusion } from './exclusions';
-import { parseDate } from './period';
+import { parseMonthDay } from './monthDay';
+import type { MonthDay } from './monthDay';
+import { parseMove } from './move';
+import type { MoveOptions, WorkingDay } from './move';
 import type { PeriodInput } from './period';
-
-type Unit = 'day' | 'week' | 'month' | 'year';
-
-/** How often a schedule repeats: "month", "2 weeks", "3 months". */
-export type Interval = Unit | `${number} ${Unit}` | `${number} ${Unit}s`;
+import { checkCount, parseRepeat } from './repeat';
+import type { Interval, Repeat } from './repeat';
 
 export interface ScheduleOptions {
-    /** The first due date, such as "2027-01-31". */
+    /** The first due date, such as "2027-01-31". With `on`, the first date that can be used. */
     start: string;
     /** How often it repeats: "day", "week", "month", "year", or several, such as "2 weeks". */
     every: Interval;
@@ -22,6 +21,11 @@ export interface ScheduleOptions {
      * Without it, the schedule repeats on the day it starts.
      */
     day?: number;
+    /**
+     * The day of the week to repeat on in each month, such as "last fri", "2nd tue" or "first weekday".
+     * The schedule then starts on the first one that is not before `start`.
+     */
+    on?: MonthDay;
 }
 
 export interface ScheduledDate {
@@ -31,13 +35,6 @@ export interface ScheduledDate {
     date: string;
     /** Whether `date` is different from `due`. */
     moved: boolean;
-}
-
-export type WorkingDay = 'next working day' | 'previous working day';
-
-export interface MoveOptions {
-    /** Move the other way when the date would land in a different month. */
-    sameMonth?: boolean;
 }
 
 export interface Schedule {
@@ -56,58 +53,10 @@ export interface Schedule {
 /** Turns a due date into the date to use, or undefined to skip it. */
 type Adjust = (due: Date, isHoliday: (date: Date) => boolean) => Date | undefined;
 
-/** Throws outside the years that YYYY-MM-DD can hold, which also ends a schedule that skips every date. */
-function checkYear(date: Date): Date {
-    const year = date.getUTCFullYear();
-    if (!(year >= 0 && year <= 9999)) {
-        throw new QueryError('schedule goes outside the years 0000 to 9999, check that it can land on a working day');
-    }
-    return date;
-}
-
-/** Returns a function that gives the due date at a position, counting from 0. */
-function parseRepeat({ start, every, day }: ScheduleOptions): (index: number) => Date {
-    const first = typeof start === 'string' ? parseDate(start) : undefined;
-    if (!first) {
-        throw new QueryError('start should be a date such as "2027-01-31"');
-    }
-
-    const [, amountText = '1', unit] = /^(?:(\d+) )?(day|week|month|year)s?$/.exec(every) ?? [];
-    const amount = Number(amountText);
-    if (!unit || amount < 1) {
-        throw new QueryError('every should be an interval such as "month" or "2 weeks"');
-    }
-
-    if (unit === 'day' || unit === 'week') {
-        if (day !== undefined) {
-            throw new QueryError('day only works with months and years');
-        }
-        const days = unit === 'week' ? amount * 7 : amount;
-        return index => addDays(first, index * days);
-    }
-
-    if (day !== undefined && !(Number.isInteger(day) && day >= 1 && day <= 31)) {
-        throw new QueryError('day should be a whole number from 1 to 31');
-    }
-    const months = unit === 'year' ? amount * 12 : amount;
-    const dayOfMonth = day ?? first.getUTCDate();
-
-    // Counting from the start each time keeps the 31st after a shorter month.
-    const dueDate = (index: number) => {
-        const month = first.getUTCMonth() + index * months;
-        // Day 0 of the next month is the last day of this one.
-        const lastDay = utcDate(first.getUTCFullYear(), month + 1, 0).getUTCDate();
-        return utcDate(first.getUTCFullYear(), month, Math.min(dayOfMonth, lastDay));
-    };
-
-    if (dueDate(0).getTime() !== first.getTime()) {
-        throw new QueryError(`start should fall on day ${day}, or on the last day of a shorter month`);
-    }
-    return dueDate;
-}
+const RANGE_ERROR = 'schedule goes outside the years 0000 to 9999, check that it can land on a working day';
 
 function createSchedule(
-    dueDate: (index: number) => Date,
+    dueDate: Repeat,
     count: number,
     weekend: ReadonlySet<number>,
     adjust: Adjust = due => due,
@@ -120,32 +69,9 @@ function createSchedule(
         holidays: periods =>
             createSchedule(dueDate, count, weekend, adjust, [...holidays, ...parseExclusions(periods, 'holiday')]),
 
-        moveTo(day, { sameMonth = false } = {}) {
-            if (day !== 'next working day' && day !== 'previous working day') {
-                throw new QueryError('moveTo should be "next working day" or "previous working day"');
-            }
-            const step = day === 'next working day' ? 1 : -1;
-
-            return change((due, isHoliday) => {
-                const find = (direction: number) => {
-                    let date = due;
-                    while (isWeekend(date) || isHoliday(date)) {
-                        date = checkYear(addDays(date, direction));
-                    }
-                    return date;
-                };
-                const isAllowed = (date: Date) => !sameMonth || formatDate(date).slice(0, 7) === formatDate(due).slice(0, 7);
-
-                const date = find(step);
-                if (isAllowed(date)) {
-                    return date;
-                }
-                const other = find(-step);
-                if (!isAllowed(other)) {
-                    throw new QueryError(`no working day in the same month as ${formatDate(due)}`);
-                }
-                return other;
-            });
+        moveTo(day, options) {
+            const move = parseMove(day, options, RANGE_ERROR);
+            return change((due, isHoliday) => move(due, date => isWeekend(date) || isHoliday(date)));
         },
 
         skipDaysOff: () => change((due, isHoliday) => isWeekend(due) || isHoliday(due) ? undefined : due),
@@ -155,8 +81,9 @@ function createSchedule(
             const isHoliday = (date: Date) => isExcluded(formatDate(date), holidays);
             const dates: ScheduledDate[] = [];
 
+            // A schedule that skips every date ends when it leaves the calendar.
             for (let index = 0; dates.length < count; index++) {
-                const dueOn = checkYear(dueDate(index));
+                const dueOn = dueDate(index);
                 const adjusted = adjust(dueOn, isHoliday);
                 if (adjusted) {
                     const due = formatDate(dueOn);
@@ -171,9 +98,8 @@ function createSchedule(
 
 /** Start a schedule that repeats from a date. `weekend` holds the numbers (0 = Sunday) of the weekend days. */
 export function parseSchedule(options: ScheduleOptions, weekend: ReadonlySet<number>): Schedule {
-    const dueDate = parseRepeat(options);
-    if (!Number.isInteger(options.count) || options.count < 1) {
-        throw new QueryError('count should be a whole number, 1 or more');
-    }
+    const on = options.on === undefined ? undefined : parseMonthDay(options.on, weekend);
+    const dueDate = parseRepeat(options, RANGE_ERROR, on);
+    checkCount(options.count);
     return createSchedule(dueDate, options.count, weekend);
 }

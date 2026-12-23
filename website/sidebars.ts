@@ -25,6 +25,8 @@ const sidebars: SidebarsConfig = {
         page('guide/choose-a-period', 'period'),
         page('guide/leave-out-dates', 'except'),
         page('guide/build-a-schedule', 'schedule'),
+        page('guide/split-into-billing-periods', 'billing'),
+        page('guide/work-out-due-dates', 'invoice'),
         page('guide/count-working-days', 'working'),
       ],
     },

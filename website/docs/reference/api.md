@@ -80,6 +80,7 @@ Start one with `dq.schedule(options)`.
 | `every` | `'day'` `'week'` `'month'` `'year'`, or several, such as `'2 weeks'` |
 | `count` | How many dates to return |
 | `day` | Optional. The day of the month to repeat on, when the first month is too short to have it |
+| `on` | Optional. The day of the week to repeat on in each month, such as `'last fri'`. The schedule begins on the first one that is not before `start` |
 
 | Method | What it does |
 | --- | --- |
@@ -107,6 +108,7 @@ Start one with `dq::schedule(start, every, count)`.
 | Method | What it does |
 | --- | --- |
 | `.day(day)` | Sets the day of the month to repeat on, when the first month is too short to have it. |
+| `.on(weekday)` | Repeats on a day of the week in each month, such as `"last fri"`. The schedule begins on the first one that is not before `start`. |
 | `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
 | `.move_to(day)` | Moves dates that fall on a weekend or holiday to `WorkingDay::Next` or `WorkingDay::Previous`. |
 | `.move_within_month(day)` | The same as `.move_to()`, but moves the other way when the date would leave its month. |
@@ -115,6 +117,56 @@ Start one with `dq::schedule(start, every, count)`.
 | `.list()` | Returns a `Vec<ScheduledDate>`. |
 
 If you use more than one of the methods that move or skip dates, the last one applies.
+
+</For>
+
+## Billing periods
+
+<For lang="typescript">
+
+Start with `dq.billingPeriods(options)`. The options are `start`, `every`, `count` and the optional `day`, as in a schedule.
+
+| Method | What it does |
+| --- | --- |
+| `.list()` | Returns a list of `{ start, end, days }`. |
+
+</For>
+
+<For lang="rust">
+
+Start with `dq::billing_periods(start, every, count)`. The values are the same as in a schedule.
+
+| Method | What it does |
+| --- | --- |
+| `.day(day)` | Sets the day of the month that periods start on, when the first month is too short to have it. |
+| `.list()` | Returns a `Vec<BillingPeriod>`. |
+
+</For>
+
+## Payment terms
+
+<For lang="typescript">
+
+Start with `dq.paymentTerms(terms)`, where `terms` is such as `'30 days'` or `'30 days from month end'`.
+
+| Method | What it does |
+| --- | --- |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.moveTo(day, options)` | Moves due dates that fall on a weekend or holiday, as in a schedule. |
+| `.dueDate(invoiceDate)` | Returns the date to pay by. |
+
+</For>
+
+<For lang="rust">
+
+Start with `dq::payment_terms(terms)`, where `terms` is such as `"30 days"` or `"30 days from month end"`.
+
+| Method | What it does |
+| --- | --- |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.move_to(day)` | Moves due dates that fall on a weekend or holiday to `WorkingDay::Next` or `WorkingDay::Previous`. |
+| `.move_within_month(day)` | The same as `.move_to()`, but moves the other way when the date would leave its month. |
+| `.due_date(invoice_date)` | Returns the date to pay by. |
 
 </For>
 

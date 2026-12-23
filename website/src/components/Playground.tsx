@@ -1,5 +1,5 @@
 import { useLocation } from '@docusaurus/router'
-import dq, { type ScheduledDate } from 'dates-query'
+import dq, { type BillingPeriod, type ScheduledDate } from 'dates-query'
 import { useEffect, useMemo, useState } from 'react'
 import { formatResult, runQuery } from '../runQuery'
 import DateCalendar from './DateCalendar'
@@ -10,7 +10,10 @@ const PRESETS = [
   { label: 'Working days', query: "dq.get.count('weekday')\n  .except(['2026-12-24', '2026-12-25'])\n  .in('dec 2026')" },
   { label: 'Summer weekends', query: "dq.get.all('weekend')\n  .from('jun 2026').to('aug 2026')" },
   { label: 'Loan payments', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })\n  .holidays(['2027-05-31'])\n  .moveTo('next working day')\n  .list()" },
-  { label: 'Invoice deadline', query: "dq.workingDays()\n  .holidays(['2026-12-25'])\n  .add('2026-12-23', 5)" },
+  { label: 'Payday', query: "dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 12 })\n  .list()" },
+  { label: 'Billing periods', query: "dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 6 })\n  .list()" },
+  { label: 'Invoice due date', query: "dq.paymentTerms('30 days')\n  .moveTo('next working day')\n  .dueDate('2027-01-15')" },
+  { label: 'Five working days', query: "dq.workingDays()\n  .holidays(['2026-12-25'])\n  .add('2026-12-23', 5)" },
   { label: 'Last Friday of a quarter', query: "dq.get.last('fri').in('q1 2027')" },
   { label: 'Friday and Saturday weekend', query: "dq.withWeekend(['fri', 'sat'])\n  .get.all('weekend').in('mar 2026')" },
 ]
@@ -26,8 +29,16 @@ const isDate = (value: unknown): value is string => typeof value === 'string' &&
 
 const isScheduled = (value: unknown): value is ScheduledDate => typeof value === 'object' && value !== null && 'due' in value
 
+const isPeriod = (value: unknown): value is BillingPeriod => typeof value === 'object' && value !== null && 'days' in value
+
+/** The date to draw for an item in a result. A billing period is drawn on the day it starts. */
+const dateOf = (item: unknown) => isScheduled(item) ? item.date : isPeriod(item) ? item.start : item
+
 function summarize(value: unknown): string {
   if (Array.isArray(value)) {
+    if (isPeriod(value[0])) {
+      return value.length === 1 ? '1 period' : `${value.length} periods, shown by their first day`
+    }
     return value.length === 0 ? 'No dates match' : value.length === 1 ? '1 date' : `${value.length} dates`
   }
   if (isDate(value)) {
@@ -42,6 +53,9 @@ function summarize(value: unknown): string {
 function howToFinish(value: object): string {
   if ('list' in value) {
     return 'End it with .list()'
+  }
+  if ('dueDate' in value) {
+    return 'End it with .dueDate(...)'
   }
   if ('isWorkingDay' in value) {
     return 'End it with .add(...), .next(...), .previous(...) or .isWorkingDay(...)'
@@ -63,7 +77,7 @@ function answerQuery(query: string): Answer {
     return {
       summary: summarize(value),
       output: formatResult(value, MAX_LISTED),
-      dates: [drawn].flat().map(item => isScheduled(item) ? item.date : item).filter(isDate),
+      dates: [drawn].flat().map(dateOf).filter(isDate),
     }
   } catch (error) {
     const { name, message } = error as Error

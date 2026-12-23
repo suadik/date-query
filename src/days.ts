@@ -7,7 +7,7 @@ type DayName =
 
 type GroupName = 'weekday' | 'weekend';
 
-type AnyCase<Name extends string> = Name | Capitalize<Name> | Uppercase<Name>;
+export type AnyCase<Name extends string> = Name | Capitalize<Name> | Uppercase<Name>;
 
 /** A day of the week, such as "tue", "Tue" or "Tuesday". */
 export type Day = AnyCase<DayName>;

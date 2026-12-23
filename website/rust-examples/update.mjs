@@ -39,8 +39,8 @@ writeFileSync(join(here, 'src/main.rs'), program)
 
 const lines = execFileSync('cargo', ['run', '--quiet'], { cwd: here, encoding: 'utf8' }).trimEnd().split('\n')
 
-/** Put each date of a schedule on its own line. */
-const layOut = result => result.startsWith('[ScheduledDate')
+/** Put each date of a schedule, and each billing period, on its own line. */
+const layOut = result => /^\[(ScheduledDate|BillingPeriod) /.test(result)
   ? `[\n  ${result.slice(1, -1).replaceAll('}, ', '},\n  ')},\n]`
   : result
 

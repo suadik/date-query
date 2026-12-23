@@ -70,6 +70,46 @@ dq::schedule("2027-07-25", "month", 3)
     .list()?
 ```
 
+## A day of the week
+
+Many companies pay on the last Friday of the month. Say which one with <Code ts="on" rust=".on()" />.
+
+```js run
+dq.schedule({
+  start: '2027-01-01',
+  every: 'month',
+  on: 'last fri',
+  count: 3,
+}).list()
+```
+
+```rust run
+dq::schedule("2027-01-01", "month", 3)
+    .on("last fri")
+    .list()?
+```
+
+Use `first`, `second`, `third`, `fourth` or `last`, then any [day or group](./choose-days.md). <Code ts="'last weekday'" rust='"last weekday"' /> is the last day of the month that is not on a weekend.
+
+The start doesn't have to fall on that day. The schedule begins on the first one that is not before it.
+
+It works with years too. This is the fourth Thursday of every November:
+
+```js run
+dq.schedule({
+  start: '2027-11-01',
+  every: 'year',
+  on: 'fourth thu',
+  count: 3,
+}).list()
+```
+
+```rust run
+dq::schedule("2027-11-01", "year", 3)
+    .on("fourth thu")
+    .list()?
+```
+
 ## Subscriptions
 
 Bill on the same day each month. Without <Code ts=".moveTo()" rust=".move_to()" />, dates stay where they fall.
@@ -81,6 +121,8 @@ dq.schedule({ start: '2027-01-30', every: 'month', count: 4 }).list()
 ```rust run
 dq::schedule("2027-01-30", "month", 4).list()?
 ```
+
+To know which days each payment covers, [split into billing periods](./split-into-billing-periods.md).
 
 ## Short months
 

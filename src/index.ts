@@ -1,9 +1,16 @@
+import { parseBillingPeriods } from './billingPeriods';
+import type * as billingPeriods from './billingPeriods';
 import { DEFAULT_WEEKEND, parseDays, parseWeekend } from './days';
 import type * as days from './days';
 import { QueryError } from './error';
+import type * as monthDay from './monthDay';
+import type * as move from './move';
+import { parsePaymentTerms } from './paymentTerms';
+import type * as paymentTerms from './paymentTerms';
 import type * as period from './period';
 import { createQuery } from './query';
 import type * as query from './query';
+import type * as repeat from './repeat';
 import { parseSchedule } from './schedule';
 import type * as schedule from './schedule';
 import { createWorkingDays } from './workingDays';
@@ -26,6 +33,10 @@ interface DateQuery {
     get: Getter;
     /** Repeat a date, such as a payment every month. Finish with list(). */
     schedule(options: dq.ScheduleOptions): dq.Schedule;
+    /** Split time into billing periods, such as a month each. Finish with list(). */
+    billingPeriods(options: dq.BillingPeriodOptions): dq.BillingPeriods;
+    /** Work out when invoices are due, from terms such as "30 days". Finish with dueDate(). */
+    paymentTerms(terms: dq.Terms): dq.PaymentTerms;
     /** Count forward or back in working days, which leave out weekends and any holidays you add. */
     workingDays(): dq.WorkingDays;
     /** Make a copy that uses other weekend days, such as ["fri", "sat"]. "weekday" becomes every other day. */
@@ -50,6 +61,8 @@ function createDateQuery(weekend: ReadonlySet<number>): DateQuery {
             count: day => createQuery(parse(day), dates => dates.length),
         },
         schedule: options => parseSchedule(options, weekend),
+        billingPeriods: parseBillingPeriods,
+        paymentTerms: terms => parsePaymentTerms(terms, weekend),
         workingDays: () => createWorkingDays(weekend),
         withWeekend: day => createDateQuery(parseWeekend(day)),
     };
@@ -64,12 +77,18 @@ declare namespace dq {
     export type PeriodInput = period.PeriodInput;
     export type DayQuery<Result = string[]> = query.DayQuery<Result>;
     export type RangeQuery<Result = string[]> = query.RangeQuery<Result>;
-    export type Interval = schedule.Interval;
+    export type Interval = repeat.Interval;
+    export type MonthDay = monthDay.MonthDay;
     export type ScheduleOptions = schedule.ScheduleOptions;
     export type ScheduledDate = schedule.ScheduledDate;
-    export type WorkingDay = schedule.WorkingDay;
-    export type MoveOptions = schedule.MoveOptions;
+    export type WorkingDay = move.WorkingDay;
+    export type MoveOptions = move.MoveOptions;
     export type Schedule = schedule.Schedule;
+    export type BillingPeriodOptions = billingPeriods.BillingPeriodOptions;
+    export type BillingPeriod = billingPeriods.BillingPeriod;
+    export type BillingPeriods = billingPeriods.BillingPeriods;
+    export type Terms = paymentTerms.Terms;
+    export type PaymentTerms = paymentTerms.PaymentTerms;
     export type WorkingDays = workingDays.WorkingDays;
     export { DateQuery, Getter };
 }

@@ -284,6 +284,56 @@
   line-height: 28px;
 }
 
+.page-title-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+}
+
+.page-language {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+}
+
+.page-language button {
+  height: 24px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--text-soft);
+  font: 500 13px/1 var(--ifm-font-family-base);
+  cursor: pointer;
+}
+
+.page-language button:hover {
+  color: var(--ifm-heading-color);
+}
+
+/* The reader's language. src/language.ts sets data-language before the page is drawn. */
+
+[data-language='typescript'] [data-for='rust'],
+[data-language='rust'] [data-for='typescript'] {
+  display: none;
+}
+
+[data-language='typescript'] [data-choose='typescript'],
+[data-language='rust'] [data-choose='rust'] {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+[data-language='typescript'] .page-language [data-choose='typescript'],
+[data-language='rust'] .page-language [data-choose='rust'] {
+  background: var(--code-bar);
+  color: var(--ifm-color-primary);
+}
+
 .markdown h2 {
   margin: 44px 0 16px;
   font-size: 24px;
@@ -364,6 +414,7 @@
 /* Code: single blocks, examples with a result, and tabs all share one frame. */
 
 .markdown > .theme-code-block,
+.markdown > [data-for] > .theme-code-block,
 .code-frame,
 .theme-tabs-container {
   position: relative;
@@ -443,7 +494,7 @@
 }
 
 /* Lets a long result wrap between dates, not inside one. */
-.code-frame .token.string {
+.code-frame .token:is(.string, .date) {
   white-space: nowrap;
 }
 
@@ -479,6 +530,13 @@
   border-top: 0;
   border-bottom: 1px solid var(--line-strong);
   text-align: left;
+}
+
+/* On a phone, long code in the last column wraps instead of making the page wider. */
+@media (max-width: 600px) {
+  .markdown td:last-child code {
+    overflow-wrap: anywhere;
+  }
 }
 
 .markdown th {

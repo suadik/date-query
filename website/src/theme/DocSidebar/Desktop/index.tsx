@@ -5,6 +5,7 @@ import type { Props } from '@theme/DocSidebar/Desktop'
 import NavbarColorModeToggle from '@theme/Navbar/ColorModeToggle'
 import NavbarLogo from '@theme/Navbar/Logo'
 import SearchBar from '@theme/SearchBar'
+import type { Language } from '@site/src/language'
 import styles from './styles.module.css'
 
 /** The whole left edge of the page: logo, theme and search above the page list, and the repository below it. */
@@ -21,13 +22,20 @@ export default function DocSidebarDesktop({ path, sidebar }: Props) {
         <SearchBar />
       </div>
       <Content path={path} sidebar={sidebar} className={styles.pages} />
-      <Link className={styles.repository} href={`https://github.com/${organizationName}/${projectName}`}>
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
-        </svg>
-        <span>{organizationName}/{projectName}</span>
-        <span>v{String(customFields?.version)}</span>
-      </Link>
+      <Repository lang="typescript" name={`${organizationName}/${projectName}`} version={String(customFields?.version)} />
+      <Repository lang="rust" name={`${organizationName}/${projectName}-rs`} version={String(customFields?.rustVersion)} />
     </div>
+  )
+}
+
+function Repository({ lang, name, version }: { lang: Language, name: string, version: string }) {
+  return (
+    <Link className={styles.repository} data-for={lang} href={`https://github.com/${name}`}>
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
+      </svg>
+      <span>{name}</span>
+      <span>v{version}</span>
+    </Link>
   )
 }

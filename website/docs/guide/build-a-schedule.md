@@ -6,11 +6,21 @@ description: "Repeat a date for payments, payroll and billing, and decide what h
 
 A schedule starts on a date and repeats. Finish it with `.list()`.
 
+<For lang="rust">
+
+Pass the first date, how often it repeats, and how many dates you want.
+
+</For>
+
 ```js run
 dq.schedule({ start: '2027-01-08', every: '2 weeks', count: 4 }).list()
 ```
 
-Each result has the date by the rule (`due`), the date to use (`date`), and whether they differ (`moved`). dates-query works out dates only, so amounts and interest are up to your app.
+```rust run
+dq::schedule("2027-01-08", "2 weeks", 4).list()?
+```
+
+Each result has the date by the rule (`due`), the date to use (`date`), and whether they differ (<Code ts="moved" rust="moved()" />). dates-query works out dates only, so amounts and interest are up to your app.
 
 ## Loan repayments
 
@@ -23,12 +33,25 @@ dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })
   .list()
 ```
 
-Some lenders want the payment to stay in the same month. With `sameMonth`, a date that would leave the month moves the other way.
+```rust run
+dq::schedule("2027-01-31", "month", 6)
+    .holidays(["2027-05-31"])
+    .move_to(dq::WorkingDay::Next)
+    .list()?
+```
+
+Some lenders want the payment to stay in the same month. With <Code ts="sameMonth" rust=".move_within_month()" />, a date that would leave the month moves the other way.
 
 ```js run
 dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })
   .moveTo('next working day', { sameMonth: true })
   .list()
+```
+
+```rust run
+dq::schedule("2027-01-31", "month", 3)
+    .move_within_month(dq::WorkingDay::Next)
+    .list()?
 ```
 
 ## Payroll
@@ -41,22 +64,36 @@ dq.schedule({ start: '2027-07-25', every: 'month', count: 3 })
   .list()
 ```
 
+```rust run
+dq::schedule("2027-07-25", "month", 3)
+    .move_to(dq::WorkingDay::Previous)
+    .list()?
+```
+
 ## Subscriptions
 
-Bill on the same day each month. Without `.moveTo()`, dates stay where they fall.
+Bill on the same day each month. Without <Code ts=".moveTo()" rust=".move_to()" />, dates stay where they fall.
 
 ```js run
 dq.schedule({ start: '2027-01-30', every: 'month', count: 4 }).list()
+```
+
+```rust run
+dq::schedule("2027-01-30", "month", 4).list()?
 ```
 
 ## Short months
 
 A month without the day uses its last day, and the next month goes back to the usual one.
 
-A schedule repeats on the day it starts, so one that starts on 28 February repeats on the 28th. Add `day` when you mean the end of the month.
+A schedule repeats on the day it starts, so one that starts on 28 February repeats on the 28th. Add <Code ts="day" rust=".day(31)" /> when you mean the end of the month.
 
 ```js run
 dq.schedule({ start: '2027-02-28', every: 'month', day: 31, count: 3 }).list()
+```
+
+```rust run
+dq::schedule("2027-02-28", "month", 3).day(31).list()?
 ```
 
 ## Skip dates
@@ -70,15 +107,29 @@ dq.schedule({ start: '2027-05-17', every: 'week', count: 4 })
   .list()
 ```
 
-`.skipDaysOff()` skips weekends and holidays. For something that takes place on a weekend, use `.skipHolidays()`.
+```rust run
+dq::schedule("2027-05-17", "week", 4)
+    .holidays("2027-05-31")
+    .skip_days_off()
+    .list()?
+```
+
+<Code ts=".skipDaysOff()" rust=".skip_days_off()" /> skips weekends and holidays. For something that takes place on a weekend, use <Code ts=".skipHolidays()" rust=".skip_holidays()" />.
 
 ## A different weekend
 
-Schedules use the weekend set by [`withWeekend()`](./choose-days.md#a-different-weekend).
+Schedules use the weekend set by [<Code ts="withWeekend()" rust="with_weekend()" />](./choose-days.md#a-different-weekend).
 
 ```js run
 dq.withWeekend(['fri', 'sat'])
   .schedule({ start: '2027-01-01', every: 'month', count: 2 })
   .moveTo('next working day')
   .list()
+```
+
+```rust run
+dq::with_weekend(["fri", "sat"])?
+    .schedule("2027-01-01", "month", 2)
+    .move_to(dq::WorkingDay::Next)
+    .list()?
 ```

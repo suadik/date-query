@@ -5,7 +5,8 @@
     "start": "docusaurus start",
     "build": "docusaurus build",
     "serve": "docusaurus serve",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "rust-examples": "node rust-examples/update.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

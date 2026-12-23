@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   height: 38px;
-  padding: 0 56px 0 18px;
+  padding: 0 56px 0 12px;
   background: var(--code-bar);
   font-size: 12px;
   font-weight: 500;
@@ -12,17 +12,34 @@
   margin-left: auto;
 }
 
+.languages {
+  display: flex;
+  gap: 4px;
+}
+
+/* The same look as the tabs on the installation page. */
+.languages button {
+  height: 38px;
+  padding: 2px 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* The result */
-.example > :nth-child(3) {
+.example > [data-for] > :nth-child(2) {
   border-top: 1px solid var(--code-line);
 }
 
-.example > :nth-child(3) code {
+.example > [data-for] > :nth-child(2) code {
   white-space: pre-wrap;
 }
 
 /* The query is the part worth copying. */
-.example > :nth-child(3) button {
+.example > [data-for] > :nth-child(2) button {
   display: none;
 }
 

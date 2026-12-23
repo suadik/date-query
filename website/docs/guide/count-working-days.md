@@ -4,7 +4,7 @@ description: "Find the date a number of working days away, for invoices, deliver
 
 # Count working days
 
-`dq.workingDays()` counts in days that are not on a weekend. Add your holidays with `.holidays()`.
+<Code ts="dq.workingDays()" rust="dq::working_days()" /> counts in days that are not on a weekend. Add your holidays with `.holidays()`.
 
 ## Add working days
 
@@ -16,12 +16,24 @@ dq.workingDays()
   .add('2026-12-23', 5)
 ```
 
+```rust run
+dq::working_days()
+    .holidays("2026-12-25")
+    .add("2026-12-23", 5)?
+```
+
 Use a negative number to count back, such as the last day to order for a delivery.
 
 ```js run
 dq.workingDays()
   .holidays('2026-12-25')
   .add('2026-12-31', -5)
+```
+
+```rust run
+dq::working_days()
+    .holidays("2026-12-25")
+    .add("2026-12-31", -5)?
 ```
 
 ## Next or previous working day
@@ -32,8 +44,18 @@ dq.workingDays()
   .next('2026-12-24')
 ```
 
+```rust run
+dq::working_days()
+    .holidays("2026-12-25")
+    .next("2026-12-24")?
+```
+
 ```js run
 dq.workingDays().previous('2026-12-28')
+```
+
+```rust run
+dq::working_days().previous("2026-12-28")?
 ```
 
 These never return the date you pass, even when it is a working day.
@@ -46,6 +68,12 @@ dq.workingDays()
   .isWorkingDay('2026-12-25')
 ```
 
+```rust run
+dq::working_days()
+    .holidays("2026-12-25")
+    .is_working_day("2026-12-25")?
+```
+
 ## Count between two dates
 
 Use a query for this. It includes both ends.
@@ -54,6 +82,13 @@ Use a query for this. It includes both ends.
 dq.get.count('weekday')
   .except('2026-12-25')
   .from('2026-12-23').to('2026-12-31')
+```
+
+```rust run
+dq::count("weekday")
+    .except("2026-12-25")
+    .from("2026-12-23")
+    .to("2026-12-31")?
 ```
 
 ## Reuse your holidays
@@ -66,12 +101,24 @@ const work = dq.workingDays().holidays(['2026-12-25', '2027-01-01'])
 work.add('2026-12-30', 3)
 ```
 
+```rust run
+let work = dq::working_days().holidays(["2026-12-25", "2027-01-01"]);
+
+work.add("2026-12-30", 3)?
+```
+
 ## A different weekend
 
-Working days use the weekend set by [`withWeekend()`](./choose-days.md#a-different-weekend).
+Working days use the weekend set by [<Code ts="withWeekend()" rust="with_weekend()" />](./choose-days.md#a-different-weekend).
 
 ```js run
 dq.withWeekend(['fri', 'sat'])
   .workingDays()
   .next('2026-12-24')
+```
+
+```rust run
+dq::with_weekend(["fri", "sat"])?
+    .working_days()
+    .next("2026-12-24")?
 ```

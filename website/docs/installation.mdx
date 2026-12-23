@@ -9,6 +9,8 @@ import TabItem from '@theme/TabItem'
 
 ## Add the package
 
+<For lang="typescript">
+
 <Tabs>
 <TabItem value="npm">
 
@@ -40,7 +42,21 @@ bun add dates-query
 </TabItem>
 </Tabs>
 
+</For>
+
+<For lang="rust">
+
+```sh
+cargo add dates-query
+```
+
+It needs Rust 1.85 or later.
+
+</For>
+
 ## Load it
+
+<For lang="typescript">
 
 <Tabs>
 <TabItem value="ES modules">
@@ -61,8 +77,43 @@ const dq = require('dates-query')
 
 In TypeScript, the `import` form needs `esModuleInterop`. See [TypeScript](./reference/typescript.mdx) for the form that works without it.
 
+</For>
+
+<For lang="rust">
+
+```rust
+use dates_query as dq;
+```
+
+</For>
+
 ## Run your first query
 
 ```js run
 dq.get.last('fri').in('dec 2026')
 ```
+
+```rust run
+dq::last("fri").within("dec 2026")?
+```
+
+<For lang="rust">
+
+Queries return a `Result`, so the examples end with `?` and belong in a function that returns one. Here is a whole program:
+
+```rust
+use dates_query as dq;
+
+fn main() -> Result<(), dq::Error> {
+    let friday = dq::last("fri").within("dec 2026")?;
+
+    if let Some(date) = friday {
+        println!("{date}"); // 2026-12-25
+    }
+    Ok(())
+}
+```
+
+The results on this site are what `{:?}` prints.
+
+</For>

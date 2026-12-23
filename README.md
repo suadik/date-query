@@ -74,15 +74,56 @@ console.log(a)
 
 Both ends are included. You can mix exact dates, months and years, such as `.from('2020-03-10').to('2021')`.
 
+**First, last or nth date**
+```
+dq.get.first('mon').in('sep 2026')     // '2026-09-07'
+dq.get.last('fri').in('dec 2026')      // '2026-12-25'
+dq.get.nth(2, 'tue').in('mar 2026')    // '2026-03-10'
+```
+
+These return `undefined` when there is no match, such as a fifth Tuesday in a month with four.
+
+**Several days**
+```
+dq.get.all(['mon', 'wed']).in('mar 2026')
+dq.get.all('weekday').in('mar 2026')   // Monday to Friday
+dq.get.all('weekend').in('mar 2026')   // Saturday and Sunday
+```
+
+**Choose the weekend days**
+```
+const local = dq.withWeekend(['fri', 'sat'])
+
+local.get.all('weekend').in('mar 2026')   // Friday and Saturday
+local.get.all('weekday').in('mar 2026')   // Sunday to Thursday
+```
+
+`withWeekend()` returns a copy, so `dq` itself keeps Saturday and Sunday.
+
+**Count dates**
+```
+dq.get.count('fri').in('2026')         // 52
+```
+
+**Leave out dates**
+```
+const holidays = ['2026-12-24', '2026-12-25']
+
+dq.get.count('weekday').except(holidays).in('dec 2026')    // 21
+dq.get.last('fri').except(holidays).in('dec 2026')         // '2026-12-18'
+```
+
+`.except()` works with every query and also accepts months and years. It goes before `.in()` or `.from()`.
+
 # Accepted input
 | Input | Examples |
 | --- | --- |
-| Day | `'tue'`, `'Tue'`, `'Tuesday'` |
+| Day | `'tue'`, `'Tue'`, `'Tuesday'`, `'weekday'`, `'weekend'`, or a list such as `['mon', 'wed']` |
 | Year | `'2020'`, `2020` |
 | Month | `'mar 2020'`, `'Mar 2020'`, `'March 2020'` |
 | Date | `'2020-03-10'` |
 
-An invalid day, or a range that ends before it starts, throws an `Error`. A month, year or date that is not recognised returns an empty list.
+An invalid day, or a range that ends before it starts, throws an `Error`. A month, year or date that is not recognised matches nothing, except in `.except()`, where it throws an `Error`.
 
 # Development
 `npm install` sets up the project and `npm test` builds it and runs the tests. The tests need Node 22.18 or later.

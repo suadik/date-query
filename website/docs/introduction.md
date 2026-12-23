@@ -5,10 +5,14 @@ description: "Query dates like a database"
 
 # Introduction
 
-dates-query is a small JavaScript library that finds dates by day of the week. Ask for every Tuesday in March, the last Friday of the year, or the working days between two dates.
+dates-query is a small library for TypeScript, JavaScript and Rust that finds dates by day of the week. Ask for every Tuesday in March, the last Friday of the year, or the working days between two dates.
 
 ```js run calendar
 dq.get.all('tue').in('mar 2026')
+```
+
+```rust run
+dq::all("tue").within("mar 2026")?
 ```
 
 ## How a query reads
@@ -18,8 +22,8 @@ Every query has three parts: what to get, which days, and when.
 | Part | Options |
 | --- | --- |
 | [What to get](./guide/find-dates.md) | `all` `first` `last` `nth` `count` |
-| [Which days](./guide/choose-days.md) | `'tue'` `['mon', 'wed']` `'weekday'` `'weekend'` |
-| [When](./guide/choose-a-period.md) | `.in()` or `.from().to()` |
+| [Which days](./guide/choose-days.md) | <Code ts="'tue'" rust='"tue"' /> <Code ts="['mon', 'wed']" rust='["mon", "wed"]' /> <Code ts="'weekday'" rust='"weekday"' /> <Code ts="'weekend'" rust='"weekend"' /> |
+| [When](./guide/choose-a-period.md) | <Code ts=".in()" rust=".within()" /> or `.from().to()` |
 
 You can also [leave out dates](./guide/leave-out-dates.md), such as holidays.
 
@@ -33,15 +37,27 @@ For invoices, deliveries and support deadlines, [count working days](./guide/cou
 
 ## Good to know
 
+<For lang="typescript">
+
 - **Plain strings.** Dates come back as `YYYY-MM-DD`.
 - **Same result everywhere.** The local time zone doesn't matter.
 - **Small and typed.** There are no dependencies, and TypeScript types are included.
+
+</For>
+
+<For lang="rust">
+
+- **Real dates.** Dates come back as `Date` values from the [jiff](https://docs.rs/jiff) crate, and print as `YYYY-MM-DD`.
+- **Same result everywhere.** The local time zone doesn't matter.
+- **Small.** jiff is the only dependency, without its time zone support.
+
+</For>
 
 ## Next steps
 
 <Cards>
 <Card title="Installation" icon="installation" to="/installation">Add the package and run your first query.</Card>
-<Card title="Playground" icon="playground" to="/playground">Try queries in the browser and see them on a calendar.</Card>
+<Card title="Playground" icon="playground" to="/playground">Try TypeScript queries in the browser and see them on a calendar.</Card>
 <Card title="Find dates" icon="find" to="/guide/find-dates">Get every date, the first, the last, or a count.</Card>
 <Card title="Build a schedule" icon="schedule" to="/guide/build-a-schedule">Repeat a date for loans, payroll and subscriptions.</Card>
 <Card title="Count working days" icon="working" to="/guide/count-working-days">Find the date five working days from now.</Card>

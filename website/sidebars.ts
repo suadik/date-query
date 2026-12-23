@@ -37,6 +37,7 @@ const sidebars: SidebarsConfig = {
         page('reference/accepted-input', 'input'),
         page('reference/errors', 'errors'),
         page('reference/typescript', 'typescript'),
+        page('reference/rust', 'rust'),
       ],
     },
   ],

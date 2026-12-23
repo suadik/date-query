@@ -1,10 +1,26 @@
 ---
-description: "Everything is on the one object you import, dq."
+description: "Every method, what you pass and what it returns."
 ---
 
 # API
 
-## dq.get
+<For lang="typescript">
+
+Everything is on the one object you import, `dq`.
+
+</For>
+
+<For lang="rust">
+
+Everything is in the crate, imported here as `dq`. Every method that finishes a query, schedule or count returns a `Result`, and the tables show what is inside it. See [Rust](./rust.md) for the types, and [docs.rs](https://docs.rs/dates-query) for every signature.
+
+</For>
+
+## Queries
+
+<For lang="typescript">
+
+These are on `dq.get`.
 
 | Method | The query returns |
 | --- | --- |
@@ -14,9 +30,25 @@ description: "Everything is on the one object you import, dq."
 | `nth(n, days)` | `string` or `undefined`, counting from 1 |
 | `count(days)` | `number` |
 
+</For>
+
+<For lang="rust">
+
+| Function | The query returns |
+| --- | --- |
+| `dq::all(days)` | `Vec<Date>`, in date order |
+| `dq::first(days)` | `Option<Date>` |
+| `dq::last(days)` | `Option<Date>` |
+| `dq::nth(n, days)` | `Option<Date>`, counting from 1 |
+| `dq::count(days)` | `usize` |
+
+</For>
+
 See [accepted input](./accepted-input.md) for the days you can pass.
 
 ## Finish the query
+
+<For lang="typescript">
 
 | Method | What it does |
 | --- | --- |
@@ -24,7 +56,23 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 | `.from(start).to(end)` | Searches a range, including both ends, and returns the result. |
 | `.except(periods)` | Leaves out one period or a list of them. Goes before the other two, and can be repeated. |
 
-## dq.schedule(options)
+</For>
+
+<For lang="rust">
+
+| Method | What it does |
+| --- | --- |
+| `.within(period)` | Searches one period and returns the result. |
+| `.from(start).to(end)` | Searches a range, including both ends, and returns the result. |
+| `.except(periods)` | Leaves out one period or a list of them. Goes before the other two, and can be repeated. |
+
+</For>
+
+## Schedules
+
+<For lang="typescript">
+
+Start one with `dq.schedule(options)`.
 
 | Option | What it is |
 | --- | --- |
@@ -44,7 +92,37 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 
 `.moveTo()` accepts `{ sameMonth: true }` as a second value, to move the other way when the date would leave its month. If you use more than one of `.moveTo()`, `.skipDaysOff()` and `.skipHolidays()`, the last one applies.
 
-## dq.workingDays()
+</For>
+
+<For lang="rust">
+
+Start one with `dq::schedule(start, every, count)`.
+
+| Value | What it is |
+| --- | --- |
+| `start` | The first due date, such as `"2027-01-31"` |
+| `every` | `"day"` `"week"` `"month"` `"year"`, or several, such as `"2 weeks"` |
+| `count` | How many dates to return |
+
+| Method | What it does |
+| --- | --- |
+| `.day(day)` | Sets the day of the month to repeat on, when the first month is too short to have it. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.move_to(day)` | Moves dates that fall on a weekend or holiday to `WorkingDay::Next` or `WorkingDay::Previous`. |
+| `.move_within_month(day)` | The same as `.move_to()`, but moves the other way when the date would leave its month. |
+| `.skip_days_off()` | Drops them, and adds dates at the end to keep the count. |
+| `.skip_holidays()` | The same, but only for holidays. |
+| `.list()` | Returns a `Vec<ScheduledDate>`. |
+
+If you use more than one of the methods that move or skip dates, the last one applies.
+
+</For>
+
+## Working days
+
+<For lang="typescript">
+
+Start with `dq.workingDays()`.
 
 | Method | What it does |
 | --- | --- |
@@ -56,6 +134,34 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 
 Each `date` is a string such as `'2026-12-23'`.
 
-## dq.withWeekend(days)
+</For>
 
-Returns a copy of `dq` that uses other weekend days. Pass one day or a list, and leave at least one weekday.
+<For lang="rust">
+
+Start with `dq::working_days()`.
+
+| Method | What it does |
+| --- | --- |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.add(date, days)` | Returns the date that many working days later, or earlier for a negative number. `0` returns the date itself. |
+| `.next(date)` | Returns the first working day after the date. |
+| `.previous(date)` | Returns the last working day before the date. |
+| `.is_working_day(date)` | Returns `true` when the date is not on a weekend or holiday. |
+
+Each `date` is text such as `"2026-12-23"`, or a `Date`.
+
+</For>
+
+## Weekend
+
+<For lang="typescript">
+
+`dq.withWeekend(days)` returns a copy of `dq` that uses other weekend days. Pass one day or a list, and leave at least one weekday.
+
+</For>
+
+<For lang="rust">
+
+`dq::with_weekend(days)` returns a `Result` with a `DateQuery`, which has the functions above and uses other weekend days. Pass one day or a list, and leave at least one weekday.
+
+</For>

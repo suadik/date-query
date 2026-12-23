@@ -1,5 +1,5 @@
 import {
-  Braces, BriefcaseBusiness, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Download, FileType, Keyboard, Play, Repeat, Search, Sparkles,
+  Braces, BriefcaseBusiness, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Cog, Download, FileType, Keyboard, Play, Repeat, Search, Sparkles,
 } from 'lucide-react'
 
 const ICONS = {
@@ -16,6 +16,7 @@ const ICONS = {
   input: Keyboard,
   errors: CircleAlert,
   typescript: FileType,
+  rust: Cog,
 }
 
 export type IconName = keyof typeof ICONS

@@ -11,19 +11,25 @@ description: "Find the date a number of working days away, for invoices, deliver
 Counting starts on the day after, so an invoice sent on 23 December with five working days to pay is due on the 31st.
 
 ```js run
-dq.workingDays().holidays('2026-12-25').add('2026-12-23', 5)
+dq.workingDays()
+  .holidays('2026-12-25')
+  .add('2026-12-23', 5)
 ```
 
 Use a negative number to count back, such as the last day to order for a delivery.
 
 ```js run
-dq.workingDays().holidays('2026-12-25').add('2026-12-31', -5)
+dq.workingDays()
+  .holidays('2026-12-25')
+  .add('2026-12-31', -5)
 ```
 
 ## Next or previous working day
 
 ```js run
-dq.workingDays().holidays('2026-12-25').next('2026-12-24')
+dq.workingDays()
+  .holidays('2026-12-25')
+  .next('2026-12-24')
 ```
 
 ```js run
@@ -35,7 +41,9 @@ These never return the date you pass, even when it is a working day.
 ## Check a date
 
 ```js run
-dq.workingDays().holidays('2026-12-25').isWorkingDay('2026-12-25')
+dq.workingDays()
+  .holidays('2026-12-25')
+  .isWorkingDay('2026-12-25')
 ```
 
 ## Count between two dates
@@ -63,5 +71,7 @@ work.add('2026-12-30', 3)
 Working days use the weekend set by [`withWeekend()`](./choose-days.md#a-different-weekend).
 
 ```js run
-dq.withWeekend(['fri', 'sat']).workingDays().next('2026-12-24')
+dq.withWeekend(['fri', 'sat'])
+  .workingDays()
+  .next('2026-12-24')
 ```

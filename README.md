@@ -117,6 +117,29 @@ dq.get.last('fri').except(holidays).in('dec 2026')         // '2026-12-18'
 
 `.except()` works with every query and also accepts months and years. It goes before `.in()` or `.from()`.
 
+# Schedules
+Repeat a date for loan repayments, payroll or subscriptions, and choose what happens on weekends and holidays.
+
+```
+dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })
+  .holidays(['2027-03-31'])
+  .moveTo('next working day')
+  .list()
+
+[
+  { due: '2027-01-31', date: '2027-02-01', moved: true },
+  { due: '2027-02-28', date: '2027-03-01', moved: true },
+  { due: '2027-03-31', date: '2027-04-01', moved: true }
+]
+```
+
+- `every` is `'day'`, `'week'`, `'month'`, `'year'`, or several, such as `'2 weeks'`. A month without the day uses its last day.
+- `.moveTo('previous working day')` moves dates back instead. Add `{ sameMonth: true }` to either direction to keep dates in their month.
+- `.skipDaysOff()` drops weekends and holidays and adds dates at the end to keep the count. `.skipHolidays()` drops only holidays.
+- With none of these, dates stay where they fall.
+
+The [schedule guide](https://suadik.github.io/date-query/guide/build-a-schedule) has more examples.
+
 # Accepted input
 | Input | Examples |
 | --- | --- |

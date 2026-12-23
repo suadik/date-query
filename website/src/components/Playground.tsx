@@ -1,5 +1,5 @@
 import { useLocation } from '@docusaurus/router'
-import dq from 'dates-query'
+import dq, { type ScheduledDate } from 'dates-query'
 import { useEffect, useMemo, useState } from 'react'
 import { formatResult, runQuery } from '../runQuery'
 import DateCalendar from './DateCalendar'
@@ -9,6 +9,7 @@ const PRESETS = [
   { label: 'Last Friday', query: "dq.get.last('fri').in('dec 2026')" },
   { label: 'Working days', query: "dq.get.count('weekday')\n  .except(['2026-12-24', '2026-12-25'])\n  .in('dec 2026')" },
   { label: 'Summer weekends', query: "dq.get.all('weekend')\n  .from('jun 2026').to('aug 2026')" },
+  { label: 'Loan payments', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })\n  .holidays(['2027-05-31'])\n  .moveTo('next working day')\n  .list()" },
   { label: 'Friday and Saturday weekend', query: "dq.withWeekend(['fri', 'sat'])\n  .get.all('weekend').in('mar 2026')" },
 ]
 const MAX_LISTED = 400
@@ -20,6 +21,8 @@ interface Answer {
 }
 
 const isDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+
+const isScheduled = (value: unknown): value is ScheduledDate => typeof value === 'object' && value !== null && 'due' in value
 
 function summarize(value: unknown): string {
   if (Array.isArray(value)) {
@@ -40,14 +43,16 @@ function answerQuery(query: string): Answer {
   try {
     const value = runQuery(query, dq)
     if (typeof value === 'object' && !Array.isArray(value)) {
-      return { summary: 'Finish the query', output: 'End it with .in(...) or .from(...).to(...)', dates: [] }
+      return { summary: 'Finish the query', output: 'list' in value!
+          ? 'End it with .list()'
+          : 'End it with .in(...) or .from(...).to(...)', dates: [] }
     }
     // A count has no dates of its own, so draw the ones that were counted.
     const drawn = typeof value === 'number' ? runQuery(query, dq, true) : value
     return {
       summary: summarize(value),
       output: formatResult(value, MAX_LISTED),
-      dates: [drawn].flat().filter(isDate),
+      dates: [drawn].flat().map(item => isScheduled(item) ? item.date : item).filter(isDate),
     }
   } catch (error) {
     const { name, message } = error as Error

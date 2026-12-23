@@ -1,5 +1,5 @@
 import {
-  Braces, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Download, FileType, Keyboard, Play, Search, Sparkles,
+  Braces, CalendarDays, CalendarOff, CalendarRange, CircleAlert, Download, FileType, Keyboard, Play, Repeat, Search, Sparkles,
 } from 'lucide-react'
 
 const ICONS = {
@@ -10,6 +10,7 @@ const ICONS = {
   days: CalendarDays,
   period: CalendarRange,
   except: CalendarOff,
+  schedule: Repeat,
   api: Braces,
   input: Keyboard,
   errors: CircleAlert,

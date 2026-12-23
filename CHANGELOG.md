@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.3.0 (unreleased)
+
+### Added
+
+- `dq.schedule()` repeats a date every few days, weeks, months or years, for payments, payroll and billing: `dq.schedule({ start: '2027-01-31', every: 'month', count: 12 }).list()`. Shorter months use their last day.
+- `.moveTo()` moves dates that fall on a weekend or holiday to the next or previous working day, and can keep them in the same month.
+- `.skipDaysOff()` and `.skipHolidays()` drop those dates instead, and add dates at the end to keep the count.
+
+## 1.2.0 (2026-12-23)
 
 ### Added
 

@@ -312,3 +312,155 @@ test('rejects an invalid weekend', () => {
     // @ts-expect-error a group is not a day
     assert.throws(() => dq.withWeekend('weekend'), /invalid day provided/);
 });
+
+const DAY_MS = 86_400_000;
+const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
+const datesOf = (schedule: dq.Schedule) => schedule.list().map(({ date }) => date);
+
+test('moves loan payments to the next working day', () => {
+    const loan = dq.schedule({ start: '2027-01-31', every: 'month', count: 6 });
+
+    assert.deepEqual(loan.holidays(['2027-05-31']).moveTo('next working day').list(), [
+        { due: '2027-01-31', date: '2027-02-01', moved: true },
+        { due: '2027-02-28', date: '2027-03-01', moved: true },
+        { due: '2027-03-31', date: '2027-03-31', moved: false },
+        { due: '2027-04-30', date: '2027-04-30', moved: false },
+        { due: '2027-05-31', date: '2027-06-01', moved: true },
+        { due: '2027-06-30', date: '2027-06-30', moved: false },
+    ]);
+});
+
+test('leaves dates where they fall until told to move or skip them', () => {
+    const loan = dq.schedule({ start: '2027-01-31', every: 'month', count: 2 }).holidays('2027-02-28');
+
+    assert.deepEqual(loan.list(), [
+        { due: '2027-01-31', date: '2027-01-31', moved: false },
+        { due: '2027-02-28', date: '2027-02-28', moved: false },
+    ]);
+});
+
+test('moves back over a weekend and holidays', () => {
+    const payroll = dq.schedule({ start: '2027-04-25', every: 'month', count: 3 })
+        .holidays(['2027-04-23', '2027-05-25']).moveTo('previous working day');
+
+    assert.deepEqual(datesOf(payroll), ['2027-04-22', '2027-05-24', '2027-06-25']);
+});
+
+test('keeps moved dates in the same month', () => {
+    const last = dq.schedule({ start: '2027-01-31', every: 'month', count: 2 });
+    assert.deepEqual(datesOf(last.moveTo('next working day', { sameMonth: true })), ['2027-01-29', '2027-02-26']);
+
+    const first = dq.schedule({ start: '2027-05-01', every: 'month', count: 1 });
+    assert.deepEqual(datesOf(first.moveTo('previous working day')), ['2027-04-30']);
+    assert.deepEqual(datesOf(first.moveTo('previous working day', { sameMonth: true })), ['2027-05-03']);
+
+    assert.throws(
+        () => first.holidays('may 2027').moveTo('next working day', { sameMonth: true }).list(),
+        { error: 'no working day in the same month as 2027-05-01' },
+    );
+});
+
+test('skips dates and adds others to keep the count', () => {
+    const daily = dq.schedule({ start: '2027-05-28', every: 'day', count: 3 }).holidays('2027-05-31');
+    assert.deepEqual(datesOf(daily.skipDaysOff()), ['2027-05-28', '2027-06-01', '2027-06-02']);
+
+    const saturdays = dq.schedule({ start: '2027-07-24', every: 'week', count: 3 }).holidays('aug 2027');
+    assert.deepEqual(datesOf(saturdays.skipHolidays()), ['2027-07-24', '2027-07-31', '2027-09-04']);
+    assert.throws(() => saturdays.skipDaysOff().list(), /check that it can land on a working day/);
+});
+
+test('repeats every few days, weeks, months or years', () => {
+    const dates = (start: string, every: dq.Interval) => datesOf(dq.schedule({ start, every, count: 3 }));
+
+    assert.deepEqual(dates('2027-01-08', '2 weeks'), ['2027-01-08', '2027-01-22', '2027-02-05']);
+    assert.deepEqual(dates('2027-12-30', '1 day'), ['2027-12-30', '2027-12-31', '2028-01-01']);
+    assert.deepEqual(dates('2027-08-31', '3 months'), ['2027-08-31', '2027-11-30', '2028-02-29']);
+    assert.deepEqual(dates('2028-02-29', '2 years'), ['2028-02-29', '2030-02-28', '2032-02-29']);
+});
+
+test('repeats on a day that the first month does not have', () => {
+    const from = (start: string, day?: number) => datesOf(dq.schedule({ start, every: 'month', count: 3, day }));
+
+    assert.deepEqual(from('2027-02-28'), ['2027-02-28', '2027-03-28', '2027-04-28']);
+    assert.deepEqual(from('2027-02-28', 31), ['2027-02-28', '2027-03-31', '2027-04-30']);
+    assert.deepEqual(from('2027-02-28', 30), ['2027-02-28', '2027-03-30', '2027-04-30']);
+    assert.throws(() => from('2027-03-28', 31), {
+        error: 'start should fall on day 31, or on the last day of a shorter month',
+    });
+});
+
+test('uses the chosen weekend in schedules', () => {
+    const fridays = dq.withWeekend(['fri', 'sat']).schedule({ start: '2027-01-01', every: 'week', count: 2 });
+    assert.deepEqual(datesOf(fridays.moveTo('next working day')), ['2027-01-03', '2027-01-10']);
+});
+
+test('changes a schedule without changing the original', () => {
+    const base = dq.schedule({ start: '2027-05-29', every: 'week', count: 1 });
+    const moved = base.moveTo('next working day');
+
+    assert.deepEqual(datesOf(moved.holidays('2027-05-31').holidays(['2027-06-01'])), ['2027-06-02']);
+    assert.deepEqual(datesOf(moved), ['2027-05-31']);
+    assert.deepEqual(datesOf(moved.moveTo('previous working day')), ['2027-05-28']);
+    assert.deepEqual(datesOf(base), ['2027-05-29']);
+});
+
+for (const zone of ZONES) {
+    test(`schedules match the calendar in ${zone}`, () => {
+        process.env.TZ = zone;
+        const holidays = ['2024-12-25', '2024-12-26', '2025-01-01', '2025-04-18', '2025-04-21'];
+        const isWorking = (time: number) =>
+            ![0, 6].includes(new Date(time).getUTCDay()) && !holidays.includes(iso(time));
+
+        for (let start = Date.UTC(2024, 0, 1); start < Date.UTC(2025, 0, 1); start += DAY_MS) {
+            // Walk the calendar a day at a time and keep the start's day, or the last day of a shorter month.
+            const day = new Date(start).getUTCDate();
+            const due: number[] = [];
+            for (let time = start; due.length < 14; time += DAY_MS) {
+                const today = new Date(time).getUTCDate();
+                const isLast = new Date(time + DAY_MS).getUTCDate() === 1;
+                if (today === day || (isLast && today < day)) due.push(time);
+            }
+            const move = (step: number) => due.map(time => {
+                while (!isWorking(time)) time += step * DAY_MS;
+                return iso(time);
+            });
+
+            const schedule = dq.schedule({ start: iso(start), every: 'month', count: 14 }).holidays(holidays);
+            assert.deepEqual(datesOf(schedule), due.map(iso));
+            assert.deepEqual(datesOf(schedule.moveTo('next working day')), move(1));
+            assert.deepEqual(datesOf(schedule.moveTo('previous working day')), move(-1));
+            const kept = due.filter(isWorking).map(iso);
+            assert.deepEqual(datesOf(schedule.skipDaysOff()).slice(0, kept.length), kept);
+        }
+    });
+}
+
+test('rejects invalid schedules', () => {
+    const valid = { start: '2027-01-31', every: 'month', count: 3 } as const;
+    const invalid = (options: object, error: string) =>
+        assert.throws(() => dq.schedule({ ...valid, ...options }), { error });
+
+    for (const start of ['2027-02-29', 'jan 2027', '', 2027, undefined]) {
+        invalid({ start }, 'start should be a date such as "2027-01-31"');
+    }
+    for (const every of ['fortnight', '0 weeks', '1.5 months', '-1 days', '', undefined]) {
+        invalid({ every }, 'every should be an interval such as "month" or "2 weeks"');
+    }
+    for (const count of [0, -1, 1.5, NaN, '3', undefined]) {
+        invalid({ count }, 'count should be a whole number, 1 or more');
+    }
+    for (const day of [0, 32, 1.5]) {
+        invalid({ day }, 'day should be a whole number from 1 to 31');
+    }
+    invalid({ every: 'week', day: 31 }, 'day only works with months and years');
+
+    const schedule = dq.schedule(valid);
+    assert.throws(() => schedule.holidays('2027-02-30'), { error: 'invalid holiday: "2027-02-30"' });
+    // @ts-expect-error not a direction
+    assert.throws(() => schedule.moveTo('next day'), { error: 'moveTo should be "next working day" or "previous working day"' });
+    assert.throws(() => dq.schedule({ ...valid, start: '9999-12-31' }).list(), /outside the years/);
+    assert.throws(
+        () => dq.schedule({ start: '9999-12-31', every: 'day', count: 1 }).holidays(9999).moveTo('next working day').list(),
+        /outside the years/,
+    );
+});

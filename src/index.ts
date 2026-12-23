@@ -1,8 +1,11 @@
 import { DEFAULT_WEEKEND, parseDays, parseWeekend } from './days';
 import type * as days from './days';
 import { QueryError } from './error';
+import type * as period from './period';
 import { createQuery } from './query';
 import type * as query from './query';
+import { parseSchedule } from './schedule';
+import type * as schedule from './schedule';
 
 interface Getter {
     /** Find every matching date, as YYYY-MM-DD strings. */
@@ -19,6 +22,8 @@ interface Getter {
 
 interface DateQuery {
     get: Getter;
+    /** Repeat a date, such as a payment every month. Finish with list(). */
+    schedule(options: dq.ScheduleOptions): dq.Schedule;
     /** Make a copy that uses other weekend days, such as ["fri", "sat"]. "weekday" becomes every other day. */
     withWeekend(day: dq.Day | readonly dq.Day[]): DateQuery;
 }
@@ -40,6 +45,7 @@ function createDateQuery(weekend: ReadonlySet<number>): DateQuery {
             },
             count: day => createQuery(parse(day), dates => dates.length),
         },
+        schedule: options => parseSchedule(options, weekend),
         withWeekend: day => createDateQuery(parseWeekend(day)),
     };
 }
@@ -50,9 +56,15 @@ declare namespace dq {
     export type Day = days.Day;
     export type DayGroup = days.DayGroup;
     export type Days = days.Days;
-    export type PeriodInput = query.PeriodInput;
+    export type PeriodInput = period.PeriodInput;
     export type DayQuery<Result = string[]> = query.DayQuery<Result>;
     export type RangeQuery<Result = string[]> = query.RangeQuery<Result>;
+    export type Interval = schedule.Interval;
+    export type ScheduleOptions = schedule.ScheduleOptions;
+    export type ScheduledDate = schedule.ScheduledDate;
+    export type WorkingDay = schedule.WorkingDay;
+    export type MoveOptions = schedule.MoveOptions;
+    export type Schedule = schedule.Schedule;
     export { DateQuery, Getter };
 }
 

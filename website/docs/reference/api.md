@@ -24,6 +24,26 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 | `.from(start).to(end)` | Searches a range, including both ends, and returns the result. |
 | `.except(periods)` | Leaves out one period or a list of them. Goes before the other two, and can be repeated. |
 
+## dq.schedule(options)
+
+| Option | What it is |
+| --- | --- |
+| `start` | The first due date, such as `'2027-01-31'` |
+| `every` | `'day'` `'week'` `'month'` `'year'`, or several, such as `'2 weeks'` |
+| `count` | How many dates to return |
+| `day` | Optional. The day of the month to repeat on, when the first month is too short to have it |
+
+| Method | What it does |
+| --- | --- |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.moveTo('next working day')` | Moves dates that fall on a weekend or holiday forward. |
+| `.moveTo('previous working day')` | Moves them back. |
+| `.skipDaysOff()` | Drops them, and adds dates at the end to keep the count. |
+| `.skipHolidays()` | The same, but only for holidays. |
+| `.list()` | Returns a list of `{ due, date, moved }`. |
+
+`.moveTo()` accepts `{ sameMonth: true }` as a second value, to move the other way when the date would leave its month. If you use more than one of `.moveTo()`, `.skipDaysOff()` and `.skipHolidays()`, the last one applies.
+
 ## dq.withWeekend(days)
 
 Returns a copy of `dq` that uses other weekend days. Pass one day or a list, and leave at least one weekday.

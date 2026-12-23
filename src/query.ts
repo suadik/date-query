@@ -1,9 +1,9 @@
-import { datesOnWeekdays, formatDate } from './dates';
+import { datesOnWeekdays } from './dates';
 import { QueryError } from './error';
+import { isExcluded, parseExclusions } from './exclusions';
+import type { Exclusion } from './exclusions';
 import { parsePeriod } from './period';
-
-/** A year (2020 or "2020"), a month ("mar 2020" or "March 2020") or a date ("2020-03-10"). */
-export type PeriodInput = string | number;
+import type { PeriodInput } from './period';
 
 export interface RangeQuery<Result = string[]> {
     /** End of the range, inclusive: a year (2020), a month ("mar 2020") or a date ("2020-03-10"). */
@@ -17,18 +17,6 @@ export interface DayQuery<Result = string[]> {
     from(start: PeriodInput): RangeQuery<Result>;
     /** Leave out dates, such as holidays. Whole months and years can be left out too. */
     except(periods: PeriodInput | readonly PeriodInput[]): DayQuery<Result>;
-}
-
-/** The first and last date to leave out, as YYYY-MM-DD. */
-type Exclusion = [first: string, last: string];
-
-function parseExclusion(input: PeriodInput): Exclusion {
-    const period = parsePeriod(input);
-    // Ignoring a mistyped date would leave it in the result, so this is an error.
-    if (!period) {
-        throw new QueryError(`invalid date to leave out: "${input}"`);
-    }
-    return [formatDate(period.first), formatDate(period.last)];
 }
 
 /** Build a query for some weekdays (0 = Sunday). `pick` turns the matching dates into the result. */
@@ -49,9 +37,8 @@ export function createQuery<Result>(
             throw new QueryError('Invalid date range');
         }
 
-        // YYYY-MM-DD strings sort in date order.
         return datesOnWeekdays(weekdays, from.first, to.last)
-            .filter(date => !exclusions.some(([first, last]) => date >= first && date <= last));
+            .filter(date => !isExcluded(date, exclusions));
     }
 
     return {
@@ -59,9 +46,7 @@ export function createQuery<Result>(
         from: start => ({
             to: end => pick(find(start, end)),
         }),
-        except(periods) {
-            const list = Array.isArray(periods) ? periods : [periods];
-            return createQuery(weekdays, pick, [...exclusions, ...list.map(parseExclusion)]);
-        },
+        except: periods =>
+            createQuery(weekdays, pick, [...exclusions, ...parseExclusions(periods, 'date to leave out')]),
     };
 }

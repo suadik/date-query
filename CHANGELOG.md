@@ -1,6 +1,19 @@
 # Changelog
 
-## 1.0.2 (unreleased)
+## 1.1.0 (unreleased)
+
+### Added
+
+- Days and months can be full names in any case: `all('Tuesday').in('March 2020')`.
+- Ranges can start or end on an exact date: `from('2020-03-10').to('2020-04-02')`. `in()` also accepts one.
+- Years can be numbers: `in(2020)`.
+
+### Changed
+
+- Invalid input throws a real `Error` with a message and a stack trace. It still has the `error` property, so existing handlers keep working.
+- The messages for an invalid day, and for a period of the wrong type, are reworded to cover the new input.
+
+## 1.0.2 (2026-12-23)
 
 The package is rewritten in TypeScript. Existing `dq.get.all(...)` calls work as before.
 

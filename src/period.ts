@@ -1,37 +1,47 @@
-import type { Month } from './dates';
+import { formatDate, utcDate } from './dates';
+import { QueryError } from './error';
+import { monthIndex } from './names';
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-
-/** A year, or one month of a year. Months are numbered from 0. */
+/** The first and last date of a year, a month or a single day. */
 export interface Period {
-    year: number;
-    month?: number;
+    first: Date;
+    last: Date;
 }
 
-/** Parse "2020" or "mar 2020". Returns undefined when the month or year is not recognised. */
-export function parsePeriod(text: string): Period | undefined {
-    if (typeof text !== 'string') {
-        throw { error: 'arg should be a string' };
+function parseDate(text: string): Period | undefined {
+    const [year, month, day] = text.split('-').map(Number);
+    const date = utcDate(year, month - 1, day);
+
+    // Dates that do not exist, such as 2026-02-30, roll over to another date.
+    return formatDate(date) === text ? { first: date, last: date } : undefined;
+}
+
+/**
+ * Parse a year (2020 or "2020"), a month ("mar 2020" or "March 2020") or a date ("2020-03-10").
+ * Returns undefined when the text is not recognised.
+ */
+export function parsePeriod(input: string | number): Period | undefined {
+    if (typeof input !== 'string' && typeof input !== 'number') {
+        throw new QueryError('arg should be a string or a number');
     }
 
-    const parts = text.split(' ');
-    const year = parts.length > 1 ? parts[1] : parts[0];
+    const parts = String(input).trim().split(/\s+/);
 
-    if (!/^\d{4}$/.test(year)) {
+    if (parts.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
+        return parseDate(parts[0]);
+    }
+
+    const yearText = parts.length > 1 ? parts[1] : parts[0];
+    if (!/^\d{4}$/.test(yearText)) {
         return undefined;
     }
+    const year = Number(yearText);
+
     if (parts.length === 1) {
-        return { year: Number(year) };
+        return { first: utcDate(year, 0, 1), last: utcDate(year, 11, 31) };
     }
 
-    const month = MONTHS.indexOf(parts[0]);
-    return month === -1 ? undefined : { year: Number(year), month };
-}
-
-export function firstMonth({ year, month = 0 }: Period): Month {
-    return { year, month };
-}
-
-export function lastMonth({ year, month = 11 }: Period): Month {
-    return { year, month };
+    const month = monthIndex(parts[0]);
+    // Day 0 of the next month is the last day of this one.
+    return month === -1 ? undefined : { first: utcDate(year, month, 1), last: utcDate(year, month + 1, 0) };
 }

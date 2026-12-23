@@ -10,6 +10,14 @@ In Nodejs
 const dq = require('dates-query') 
 ```
 
+In TypeScript (types are included)
+
+```
+import dq = require('dates-query')
+```
+
+With `esModuleInterop` turned on, `import dq from 'dates-query'` also works.
+
 **Without specifying any month**
 ``` 
 const a = dq.get.all('tue').in('2020')
@@ -27,7 +35,13 @@ console.log(a)
 const a = dq.get.all('tue').in('mar 2020')
 
 console.log(a)
-[ '2020-03-03', '2020-03-10', '2020-03-17', '2020-03-24' ]
+[
+  '2020-03-03',
+  '2020-03-10',
+  '2020-03-17',
+  '2020-03-24',
+  '2020-03-31'
+]
 ```
 
 **Year range without specifying any month**
@@ -49,3 +63,6 @@ const a = dq.get.all('tue').from('2019').to('mar 2020')
 ``` 
 const a = dq.get.all('tue').from('feb 2019').to('jun 2020')
 ```
+
+# Development
+`npm install` sets up the project and `npm test` builds it and runs the tests. The tests need Node 22.18 or later.

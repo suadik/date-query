@@ -1,11 +1,12 @@
 {
   "name": "dates-query",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "\"Querying dates\"",
-  "main": "index.js",
-  "dependencies": {
-    "moment": "^2.26.0"
-  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
@@ -13,9 +14,11 @@
     "type": "git",
     "url": "https://github.com/suadik/date-query.git"
   },
-  "devDependencies": {},
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "pretest": "npm run build && tsc -p tsconfig.test.json",
+    "test": "node --test test/*.test.ts"
   },
   "keywords": [
     "dates",
@@ -25,5 +28,9 @@
     "dates-querying"
   ],
   "author": "abdul suadik mohammed",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
 }

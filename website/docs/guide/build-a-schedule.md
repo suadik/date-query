@@ -22,9 +22,9 @@ dq::schedule("2027-01-08", "2 weeks", 4).list()?
 
 Each result has the date by the rule (`due`), the date to use (`date`), and whether they differ (<Code ts="moved" rust="moved()" />). dates-query works out dates only, so amounts and interest are up to your app.
 
-## Loan repayments
+## Installments
 
-Six payments on the last day of each month. A payment that lands on a weekend or holiday moves to the next working day.
+A purchase paid off in six payments, on the last day of each month. A payment that lands on a weekend or holiday moves to the next working day.
 
 ```js run
 dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })
@@ -40,7 +40,7 @@ dq::schedule("2027-01-31", "month", 6)
     .list()?
 ```
 
-Some lenders want the payment to stay in the same month. With <Code ts="sameMonth" rust=".move_within_month()" />, a date that would leave the month moves the other way.
+Some payment plans keep every payment in its own month. With <Code ts="sameMonth" rust=".move_within_month()" />, a date that would leave the month moves the other way.
 
 ```js run
 dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })

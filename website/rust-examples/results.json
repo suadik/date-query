@@ -44,6 +44,8 @@
   "dq::payment_terms(\"30 days\")\n    .holidays(\"2027-02-15\")\n    .move_to(dq::WorkingDay::Next)\n    .due_date(\"2027-01-15\")?": "2027-02-16",
   "let terms = dq::payment_terms(\"14 days\")\n    .holidays([\"2026-12-25\", \"2027-01-01\"])\n    .move_to(dq::WorkingDay::Next);\n\nterms.due_date(\"2026-12-18\")?": "2027-01-04",
   "dq::with_weekend([\"fri\", \"sat\"])?\n    .payment_terms(\"30 days\")\n    .move_to(dq::WorkingDay::Next)\n    .due_date(\"2027-01-06\")?": "2027-02-07",
+  "dq::schedule(\"2027-01-31\", \"month\", 3)\n    .holidays([\"2027-03-31\"])\n    .move_to(dq::WorkingDay::Next)\n    .list()?": "[\n  ScheduledDate { due: 2027-01-31, date: 2027-02-01 },\n  ScheduledDate { due: 2027-02-28, date: 2027-03-01 },\n  ScheduledDate { due: 2027-03-31, date: 2027-04-01 },\n]",
+  "dq::payment_terms(\"30 days\")\n    .move_to(dq::WorkingDay::Next)\n    .due_date(\"2027-01-15\")?": "2027-02-15",
   "dq::all(\"tues\").within(\"2026\")?": "Error: invalid day \"tues\", use a name such as \"tue\" or \"Tuesday\"",
   "dq::all(\"tue\").from(\"2026\").to(\"2025\")?": "Error: invalid date range, 2025-12-31 is before the start date 2026-01-01",
   "dq::all(\"fri\").except(\"25 dec\").within(\"dec 2026\")?": "Error: invalid period \"25 dec\", use a year, a month such as \"mar 2020\" or a date such as \"2020-03-10\"",

@@ -50,7 +50,7 @@ dq::payment_terms("30 days")
     .due_date("2027-01-15")?
 ```
 
-Moving works as it does in [a schedule](./build-a-schedule.md#loan-repayments), so you can move dates back or keep them in the same month.
+Moving works as it does in [a schedule](./build-a-schedule.md#installments), so you can move dates back or keep them in the same month.
 
 ## Reuse your terms
 

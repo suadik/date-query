@@ -1,5 +1,5 @@
 import { useLocation } from '@docusaurus/router'
-import dq, { type BillingPeriod, type ScheduledDate } from 'dates-query'
+import dq, { type BillingPeriod, type PeriodShare, type ScheduledDate } from 'dates-query'
 import { useEffect, useMemo, useState } from 'react'
 import { formatResult, runQuery } from '../runQuery'
 import DateCalendar from './DateCalendar'
@@ -14,9 +14,11 @@ const PRESETS = [
   { label: 'Calendar file', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })\n  .moveTo('next working day')\n  .toCalendar({ title: 'Installment {n} of {count}' })" },
   { label: 'Payday', query: "dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 12 })\n  .list()" },
   { label: 'Billing periods', query: "dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 6 })\n  .list()" },
+  { label: 'Part-period charge', query: "dq.billingPeriods({ start: '2027-01-01', every: 'month', count: 3 })\n  .share({ from: '2027-01-22' })" },
   { label: 'Invoice due date', query: "dq.paymentTerms('30 days')\n  .moveTo('next working day')\n  .dueDate('2027-01-15')" },
   { label: 'Five working days', query: "dq.workingDays()\n  .holidays(['2026-12-25'])\n  .add('2026-12-23', 5)" },
   { label: 'Last Friday of a quarter', query: "dq.get.last('fri').in('q1 2027')" },
+  { label: 'Financial year', query: "dq.financialYear({ startsIn: 'april' })\n  .get.last('fri').in('q1 2027')" },
   { label: 'Friday and Saturday weekend', query: "dq.withWeekend(['fri', 'sat'])\n  .get.all('weekend').in('mar 2026')" },
 ]
 const MAX_LISTED = 400
@@ -31,7 +33,9 @@ const isDate = (value: unknown): value is string => typeof value === 'string' &&
 
 const isScheduled = (value: unknown): value is ScheduledDate => typeof value === 'object' && value !== null && 'due' in value
 
-const isPeriod = (value: unknown): value is BillingPeriod => typeof value === 'object' && value !== null && 'days' in value
+const isPeriod = (value: unknown): value is BillingPeriod => typeof value === 'object' && value !== null && 'end' in value
+
+const isShare = (value: unknown): value is PeriodShare => typeof value === 'object' && value !== null && 'of' in value
 
 const isCalendarFile = (value: unknown) => typeof value === 'string' && value.startsWith('BEGIN:VCALENDAR')
 
@@ -48,6 +52,9 @@ function summarize(value: unknown): string {
   if (isScheduled(value)) {
     return summarize(value.date)
   }
+  if (isShare(value)) {
+    return `${value.days} of ${value.of} days`
+  }
   if (isCalendarFile(value)) {
     return 'The text of an .ics file'
   }
@@ -62,7 +69,7 @@ function summarize(value: unknown): string {
 /** What to add to a query that stops at an object. */
 function howToFinish(value: object): string {
   if ('list' in value) {
-    return 'toCalendar' in value ? 'End it with .list(), .next(...) or .toCalendar(...)' : 'End it with .list()'
+    return 'toCalendar' in value ? 'End it with .list(), .next(...) or .toCalendar(...)' : 'End it with .list() or .share(...)'
   }
   if ('dueDate' in value) {
     return 'End it with .dueDate(...)'
@@ -79,7 +86,7 @@ function answerQuery(query: string): Answer {
   }
   try {
     const value = runQuery(query, dq)
-    if (typeof value === 'object' && !Array.isArray(value) && !isScheduled(value)) {
+    if (typeof value === 'object' && !Array.isArray(value) && !isScheduled(value) && !isShare(value)) {
       return { summary: 'Finish the query', output: howToFinish(value!), dates: [] }
     }
     // A count has no dates of its own, so draw the ones that were counted.

@@ -1,5 +1,6 @@
 import { formatDate, utcDate } from './dates';
 import { QueryError } from './error';
+import type { Year } from './financialYear';
 import { monthIndex } from './names';
 
 /**
@@ -35,24 +36,30 @@ export function readDate(text: string): Date {
     return date;
 }
 
-/** The first month (0 = January) and the number of months in "q1", "h1" or a month name. */
-function parseMonths(text: string): [first: number, length: number] | undefined {
+/** The first month, counted from the start of the year, and the number of months in "q1" or "h1". */
+function parsePartOfYear(text: string): [first: number, length: number] | undefined {
     const [, quarter, half] = /^(?:q([1-4])|h([12]))$/i.exec(text) ?? [];
     if (quarter) {
         return [(Number(quarter) - 1) * 3, 3];
     }
-    if (half) {
-        return [(Number(half) - 1) * 6, 6];
-    }
-    const month = monthIndex(text);
-    return month === -1 ? undefined : [month, 1];
+    return half ? [(Number(half) - 1) * 6, 6] : undefined;
+}
+
+/** A number of whole months, or undefined when they are outside the years that YYYY-MM-DD can hold. */
+function monthsFrom(year: number, month: number, length: number): Period | undefined {
+    const first = utcDate(year, month, 1);
+    // Day 0 of the month after the period is its last day.
+    const last = utcDate(year, month + length, 0);
+    return first.getUTCFullYear() >= 0 && last.getUTCFullYear() <= 9999 ? { first, last } : undefined;
 }
 
 /**
  * Parse a year (2020 or "2020"), a half-year ("h1 2020"), a quarter ("q1 2020"), a month ("mar 2020" or "March 2020")
  * or a date ("2020-03-10"). Returns undefined when the text is not recognised.
+ *
+ * `financialYear` sets which months years, half-years and quarters have. Named months stay in their calendar year.
  */
-export function parsePeriod(input: PeriodInput): Period | undefined {
+export function parsePeriod(input: PeriodInput, financialYear: Year): Period | undefined {
     if (typeof input !== 'string' && typeof input !== 'number') {
         throw new QueryError('arg should be a string or a number');
     }
@@ -70,15 +77,15 @@ export function parsePeriod(input: PeriodInput): Period | undefined {
     }
     const year = Number(yearText);
 
-    if (parts.length === 1) {
-        return { first: utcDate(year, 0, 1), last: utcDate(year, 11, 31) };
+    const month = parts.length > 1 ? monthIndex(parts[0]) : -1;
+    if (month !== -1) {
+        return monthsFrom(year, month, 1);
     }
 
-    const months = parseMonths(parts[0]);
-    if (!months) {
+    const partOfYear = parts.length > 1 ? parsePartOfYear(parts[0]) : [0, 12];
+    if (!partOfYear) {
         return undefined;
     }
-    const [month, length] = months;
-    // Day 0 of the month after the period is its last day.
-    return { first: utcDate(year, month, 1), last: utcDate(year, month + length, 0) };
+    const [first, length] = partOfYear;
+    return monthsFrom(year + financialYear.offset, financialYear.firstMonth + first, length);
 }

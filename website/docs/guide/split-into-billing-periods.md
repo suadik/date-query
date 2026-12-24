@@ -1,5 +1,5 @@
 ---
-description: "Get the start, end and length of each billing period, for subscriptions and part-month charges."
+description: "Get the start, end and length of each billing period, and what to charge for part of one."
 ---
 
 # Split into billing periods
@@ -36,23 +36,30 @@ dq.billingPeriods({
 dq::billing_periods("2027-01-01", "3 months", 4).list()?
 ```
 
-## Part-month charges
+## Part-period charges
 
-To charge for part of a period, divide the days used by `days`. Take a customer who joins on 1 February, in the period from 15 January to 14 February. Both ends count, so they use 14 of its 31 days.
+When a customer joins partway through a period, <Code ts=".share({ from })" rust=".share_from()" /> gives the days they use. They pay for the day they join.
+
+```js run
+dq.billingPeriods({
+  start: '2027-01-01',
+  every: 'month',
+  count: 3,
+}).share({ from: '2027-01-22' })
+```
+
+```rust run
+dq::billing_periods("2027-01-01", "month", 3)
+    .share_from("2027-01-22")?
+```
+
+They use `days` of the `of` days in the period. <Code ts="share" rust=".share()" /> is one divided by the other, so multiply the price by it:
 
 <For lang="typescript">
 
 ```js
-const [period] = dq.billingPeriods({
-  start: '2027-01-15',
-  every: 'month',
-  count: 1,
-}).list()
-
-const joined = '2027-02-01'
-const msUsed = Date.parse(period.end) - Date.parse(joined)
-const daysUsed = msUsed / 86_400_000 + 1
-const charge = price * daysUsed / period.days
+const { share } = periods.share({ from: '2027-01-22' })
+const charge = Math.round(priceInCents * share)
 ```
 
 </For>
@@ -60,18 +67,49 @@ const charge = price * daysUsed / period.days
 <For lang="rust">
 
 ```rust
-let periods = dq::billing_periods("2027-01-15", "month", 1)
-    .list()?;
-let period = periods[0];
-
-let joined = dq::Date::constant(2027, 2, 1);
-let days_used = (period.end - joined).get_days() + 1;
-let charge = price * f64::from(days_used) / f64::from(period.days);
+let used = periods.share_from("2027-01-22")?;
+let charge = (price_in_cents * used.share()).round();
 ```
 
 </For>
 
-dates-query works out dates only, so prices and rounding are up to your app.
+The share is not rounded, so round the charge.
+
+### When a customer leaves
+
+Pass the last day they use, which counts too. This one leaves on 7 February.
+
+```js run
+dq.billingPeriods({
+  start: '2027-01-01',
+  every: 'month',
+  count: 3,
+}).share({ to: '2027-02-07' })
+```
+
+```rust run
+dq::billing_periods("2027-01-01", "month", 3)
+    .share_to("2027-02-07")?
+```
+
+To work out a refund, take the share away from 1.
+
+### Both in one period
+
+```js run
+dq.billingPeriods({
+  start: '2027-01-01',
+  every: 'month',
+  count: 3,
+}).share({ from: '2027-01-10', to: '2027-01-19' })
+```
+
+```rust run
+dq::billing_periods("2027-01-01", "month", 3)
+    .share_between("2027-01-10", "2027-01-19")?
+```
+
+Both dates have to be in the same period. For a longer stay, charge for the first and last periods separately. A date that is not in any of the periods is [an error](../reference/errors.md#date-outside-the-billing-periods).
 
 ## Short months
 

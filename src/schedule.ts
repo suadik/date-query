@@ -11,6 +11,7 @@ import { readDate } from './period';
 import type { PeriodInput } from './period';
 import { checkCount, parseRepeat } from './repeat';
 import type { Interval, Repeat } from './repeat';
+import type { Settings } from './settings';
 
 export interface ScheduleOptions {
     /** The first due date, such as "2027-01-31". With `on`, the first date that can be used. */
@@ -65,12 +66,12 @@ const RANGE_ERROR = 'schedule goes outside the years 0000 to 9999, check that it
 function createSchedule(
     dueDate: Repeat,
     count: number,
-    weekend: ReadonlySet<number>,
+    settings: Settings,
     adjust: Adjust = due => due,
     holidays: readonly Exclusion[] = [],
 ): Schedule {
-    const change = (next: Adjust) => createSchedule(dueDate, count, weekend, next, holidays);
-    const isWeekend = (date: Date) => weekend.has(date.getUTCDay());
+    const change = (next: Adjust) => createSchedule(dueDate, count, settings, next, holidays);
+    const isWeekend = (date: Date) => settings.weekend.has(date.getUTCDay());
 
     /** Works out the dates one at a time, in order. */
     function* dates(): Generator<ScheduledDate, void> {
@@ -90,8 +91,9 @@ function createSchedule(
     }
 
     return {
-        holidays: periods =>
-            createSchedule(dueDate, count, weekend, adjust, [...holidays, ...parseExclusions(periods, 'holiday')]),
+        holidays: periods => createSchedule(
+            dueDate, count, settings, adjust, [...holidays, ...parseExclusions(periods, 'holiday', settings.year)],
+        ),
 
         moveTo(day, options) {
             const move = parseMove(day, options, RANGE_ERROR);
@@ -118,10 +120,10 @@ function createSchedule(
     };
 }
 
-/** Start a schedule that repeats from a date. `weekend` holds the numbers (0 = Sunday) of the weekend days. */
-export function parseSchedule(options: ScheduleOptions, weekend: ReadonlySet<number>): Schedule {
-    const on = options.on === undefined ? undefined : parseMonthDay(options.on, weekend);
+/** Start a schedule that repeats from a date. */
+export function parseSchedule(options: ScheduleOptions, settings: Settings): Schedule {
+    const on = options.on === undefined ? undefined : parseMonthDay(options.on, settings.weekend);
     const dueDate = parseRepeat(options, RANGE_ERROR, on);
     checkCount(options.count);
-    return createSchedule(dueDate, options.count, weekend);
+    return createSchedule(dueDate, options.count, settings);
 }

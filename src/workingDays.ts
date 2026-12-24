@@ -4,6 +4,7 @@ import { isExcluded, parseExclusions } from './exclusions';
 import type { Exclusion } from './exclusions';
 import { readDate } from './period';
 import type { PeriodInput } from './period';
+import type { Settings } from './settings';
 
 export interface WorkingDays {
     /** Add holidays. Whole months, quarters and years work too. */
@@ -21,9 +22,8 @@ export interface WorkingDays {
     isWorkingDay(date: string): boolean;
 }
 
-/** `weekend` holds the numbers (0 = Sunday) of the weekend days. */
-export function createWorkingDays(weekend: ReadonlySet<number>, holidays: readonly Exclusion[] = []): WorkingDays {
-    const isWorking = (date: Date) => !weekend.has(date.getUTCDay()) && !isExcluded(formatDate(date), holidays);
+export function createWorkingDays(settings: Settings, holidays: readonly Exclusion[] = []): WorkingDays {
+    const isWorking = (date: Date) => !settings.weekend.has(date.getUTCDay()) && !isExcluded(formatDate(date), holidays);
 
     function add(text: string, days: number): string {
         let date = readDate(text);
@@ -43,7 +43,8 @@ export function createWorkingDays(weekend: ReadonlySet<number>, holidays: readon
     }
 
     return {
-        holidays: periods => createWorkingDays(weekend, [...holidays, ...parseExclusions(periods, 'holiday')]),
+        holidays: periods =>
+            createWorkingDays(settings, [...holidays, ...parseExclusions(periods, 'holiday', settings.year)]),
         add,
         next: date => add(date, 1),
         previous: date => add(date, -1),

@@ -771,6 +771,139 @@ test('rejects invalid billing periods', () => {
     );
 });
 
+test('works out the share of a billing period that is used', () => {
+    const monthly = dq.billingPeriods({ start: '2027-01-01', every: 'month', count: 3 });
+
+    assert.deepEqual(monthly.share({ from: '2027-01-22' }), { days: 10, of: 31, share: 10 / 31 });
+    assert.deepEqual(monthly.share({ to: '2027-02-07' }), { days: 7, of: 28, share: 0.25 });
+    assert.deepEqual(monthly.share({ from: '2027-03-10', to: '2027-03-10' }), { days: 1, of: 31, share: 1 / 31 });
+    assert.deepEqual(monthly.share({ from: '2027-01-01' }), { days: 31, of: 31, share: 1 });
+    assert.deepEqual(monthly.share({ to: '2027-03-31' }), { days: 31, of: 31, share: 1 });
+
+    const fromThe31st = dq.billingPeriods({ start: '2027-01-31', every: 'month', count: 2 });
+    assert.deepEqual(fromThe31st.share({ from: '2027-02-27' }), { days: 1, of: 28, share: 1 / 28 });
+    assert.deepEqual(fromThe31st.share({ to: '2027-02-28' }), { days: 1, of: 31, share: 1 / 31 });
+});
+
+for (const zone of ZONES) {
+    test(`shares match the days in each period in ${zone}`, () => {
+        process.env.TZ = zone;
+        for (const every of ['week', 'month', '3 months', 'year'] as const) {
+            const periods = dq.billingPeriods({ start: '2027-01-31', every, count: 4 });
+            for (const { start, days: of } of periods.list()) {
+                const dates = Array.from({ length: of }, (_, day) => iso(Date.parse(start) + day * DAY_MS));
+                dates.forEach((date, index) => {
+                    const left = of - index;
+                    assert.deepEqual(periods.share({ from: date }), { days: left, of, share: left / of });
+                    assert.deepEqual(periods.share({ to: date }), { days: index + 1, of, share: (index + 1) / of });
+                    assert.equal(periods.share({ from: dates[index >> 1], to: date }).days, index - (index >> 1) + 1);
+                });
+            }
+        }
+    });
+}
+
+test('rejects a share of days outside one period', () => {
+    const periods = dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 2 });
+    const invalid = (options: object | undefined, error: string) =>
+        assert.throws(() => periods.share(options as dq.ShareOptions), { error });
+
+    invalid({}, 'share needs a from date, a to date or both');
+    invalid(undefined, 'share needs a from date, a to date or both');
+    invalid({ from: 'jan 2027' }, 'date should be a date such as "2027-01-31"');
+    invalid({ to: '2027-02-30' }, 'date should be a date such as "2027-01-31"');
+    invalid({ from: '2027-01-20', to: '2027-01-19' }, 'Invalid date range');
+    invalid({ from: '2027-01-20', to: '2027-02-15' }, 'from and to should be in the same billing period');
+    invalid({ from: '2027-03-14', to: '2027-03-15' }, 'from and to should be in the same billing period');
+    for (const date of ['2027-01-14', '2027-03-15']) {
+        const error = `${date} is not in these billing periods, check start and count`;
+        invalid({ from: date }, error);
+        invalid({ to: date }, error);
+    }
+});
+
+test('starts financial years in another month', () => {
+    const april = dq.financialYear({ startsIn: 'april' });
+
+    assert.equal(april.get.last('fri').in('q1 2027'), '2027-06-25');
+    assert.equal(april.get.first('fri').in('q4 2027'), '2028-01-07');
+    assert.deepEqual(april.get.all('fri').in('h2 2027'), dq.get.all('fri').from('oct 2027').to('mar 2028'));
+    assert.deepEqual(april.get.all('fri').in(2027), dq.get.all('fri').from('apr 2027').to('mar 2028'));
+    assert.deepEqual(april.get.all('fri').from('q2 2027').to(2028), dq.get.all('fri').from('jul 2027').to('mar 2029'));
+
+    // Named months and dates stay where they are.
+    assert.deepEqual(april.get.all('fri').in('jan 2027'), dq.get.all('fri').in('jan 2027'));
+    assert.deepEqual(april.get.all('fri').in('2027-01-01'), ['2027-01-01']);
+    assert.equal(dq.get.last('fri').in('q1 2027'), '2027-03-26');
+});
+
+test('names financial years after the year they start or end in', () => {
+    const year = (options: dq.FinancialYearOptions) => {
+        const { get } = dq.financialYear(options);
+        return [get.first(['weekday', 'weekend']).in(2027), get.last(['weekday', 'weekend']).in(2027)];
+    };
+    const names = ['January', 'FEB', 'mar', 'apr', 'May', 'jun', 'july', 'aug', 'sep', 'October', 'nov', 'dec'] as const;
+
+    names.forEach((startsIn, month) => {
+        const from = (start: number) => [iso(Date.UTC(start, month, 1)), iso(Date.UTC(start + 1, month, 0))];
+        assert.deepEqual(year({ startsIn }), from(2027));
+        assert.deepEqual(year({ startsIn, namedAfter: 'start' }), from(2027));
+        assert.deepEqual(year({ startsIn, namedAfter: 'end' }), from(month === 0 ? 2027 : 2026));
+    });
+});
+
+test('uses the financial year for dates to leave out and holidays', () => {
+    const april = dq.financialYear({ startsIn: 'april' });
+
+    assert.equal(april.get.first('fri').except('q1 2027').in(2027), '2027-07-02');
+    assert.equal(april.workingDays().holidays('q1 2027').next('2027-03-31'), '2027-07-01');
+    assert.deepEqual(
+        datesOf(april.schedule({ start: '2027-03-31', every: 'month', count: 2 }).holidays('q1 2027').skipHolidays()),
+        ['2027-03-31', '2027-07-31'],
+    );
+    assert.equal(
+        april.paymentTerms('0 days').holidays('q1 2027').moveTo('next working day').dueDate('2027-04-01'),
+        '2027-07-01',
+    );
+});
+
+test('combines a financial year with other weekend days', () => {
+    const copies = [
+        dq.withWeekend(['fri', 'sat']).financialYear({ startsIn: 'april' }),
+        dq.financialYear({ startsIn: 'april' }).withWeekend(['fri', 'sat']),
+    ];
+    for (const local of copies) {
+        assert.equal(local.get.first('weekend').in('q1 2027'), '2027-04-02');
+        assert.equal(local.get.last('weekday').in('q1 2027'), '2027-06-30');
+    }
+});
+
+test('matches nothing in a financial year outside the years 0000 to 9999', () => {
+    const start = dq.financialYear({ startsIn: 'april' });
+    const end = dq.financialYear({ startsIn: 'april', namedAfter: 'end' });
+
+    assert.deepEqual(start.get.all('fri').in(9999), []);
+    assert.deepEqual(start.get.all('fri').in('q4 9999'), []);
+    assert.equal(start.get.last('fri').in('q3 9999'), '9999-12-31');
+    assert.deepEqual(end.get.all('fri').in('0000'), []);
+    assert.equal(end.get.last('fri').in(9999), '9999-03-26');
+    assert.throws(() => start.workingDays().holidays(9999), { error: 'invalid holiday: "9999"' });
+});
+
+test('rejects an invalid financial year', () => {
+    const invalid = (options: object, error: string) =>
+        assert.throws(() => dq.financialYear(options as dq.FinancialYearOptions), { error });
+
+    for (const startsIn of ['', 'q1', '4', 4, undefined, 'april 2027']) {
+        invalid({ startsIn }, 'startsIn should be a month such as "april"');
+    }
+    for (const namedAfter of ['first', '', null]) {
+        invalid({ startsIn: 'april', namedAfter }, 'namedAfter should be "start" or "end"');
+    }
+    // @ts-expect-error not a month
+    assert.throws(() => dq.financialYear({ startsIn: 'aprl' }));
+});
+
 test('rejects invalid payment terms', () => {
     const error = { error: 'terms should be written as "30 days" or "30 days from month end"' };
     for (const terms of ['net 30', '30', '-1 days', '1.5 days', '30 days from month', 'month end', '', 30, undefined]) {

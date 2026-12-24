@@ -55,3 +55,5 @@ Text can be a `&str` or a `String`. A list can be an array, a slice or a `Vec`.
 You can pass a `Date` from one query to the next.
 
 </For>
+
+Years, half-years and quarters start in January, unless you use [a financial year](../guide/choose-a-period.md#a-financial-year).

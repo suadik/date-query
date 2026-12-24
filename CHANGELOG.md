@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 (unreleased)
+
+### Added
+
+- `.share()` works out how much of a billing period to charge for when a customer joins or leaves partway through it: `dq.billingPeriods({ start: '2027-01-01', every: 'month', count: 3 }).share({ from: '2027-01-22' })`.
+- `dq.financialYear()` starts years, half-years and quarters in another month: `dq.financialYear({ startsIn: 'april' }).get.last('fri').in('q1 2027')`. With `namedAfter: 'end'`, a year is named after the calendar year it ends in.
+
 ## 1.6.0 (2026-12-24)
 
 ### Added

@@ -50,8 +50,12 @@ function countDays(days: dq.Days, period: dq.PeriodInput): number {
 | `dq.ScheduledDate` | One date in a schedule: `{ due, date, moved }` |
 | `dq.MonthDay` | A day of the week in a month, such as `'last fri'` |
 | `dq.BillingPeriodOptions` | What `dq.billingPeriods()` accepts |
-| `dq.BillingPeriods` | Billing periods waiting for `.list()` |
+| `dq.BillingPeriods` | Billing periods waiting for `.list()` or `.share()` |
 | `dq.BillingPeriod` | One period: `{ start, end, days }` |
+| `dq.ShareOptions` | What `.share()` accepts |
+| `dq.PeriodShare` | How much of a period is used: `{ days, of, share }` |
 | `dq.Terms` | What `dq.paymentTerms()` accepts, such as `'30 days'` |
 | `dq.PaymentTerms` | Payment terms waiting for `.dueDate()` |
 | `dq.WorkingDays` | What `dq.workingDays()` returns |
+| `dq.FinancialYearOptions` | What `dq.financialYear()` accepts |
+| `dq.Month` | A month name, such as `'april'` |

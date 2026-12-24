@@ -2,6 +2,7 @@ import { datesOnWeekdays } from './dates';
 import { QueryError } from './error';
 import { isExcluded, parseExclusions } from './exclusions';
 import type { Exclusion } from './exclusions';
+import type { Year } from './financialYear';
 import { parsePeriod } from './period';
 import type { PeriodInput } from './period';
 
@@ -19,15 +20,19 @@ export interface DayQuery<Result = string[]> {
     except(periods: PeriodInput | readonly PeriodInput[]): DayQuery<Result>;
 }
 
-/** Build a query for some weekdays (0 = Sunday). `pick` turns the matching dates into the result. */
+/**
+ * Build a query for some weekdays (0 = Sunday). `year` sets what a year or quarter stands for, and `pick` turns the
+ * matching dates into the result.
+ */
 export function createQuery<Result>(
     weekdays: ReadonlySet<number>,
+    year: Year,
     pick: (dates: string[]) => Result,
     exclusions: readonly Exclusion[] = [],
 ): DayQuery<Result> {
     function find(start: PeriodInput, end: PeriodInput): string[] {
-        const from = parsePeriod(start);
-        const to = parsePeriod(end);
+        const from = parsePeriod(start, year);
+        const to = parsePeriod(end, year);
 
         // A period that is not recognised matches nothing.
         if (!from || !to) {
@@ -47,6 +52,6 @@ export function createQuery<Result>(
             to: end => pick(find(start, end)),
         }),
         except: periods =>
-            createQuery(weekdays, pick, [...exclusions, ...parseExclusions(periods, 'date to leave out')]),
+            createQuery(weekdays, year, pick, [...exclusions, ...parseExclusions(periods, 'date to leave out', year)]),
     };
 }

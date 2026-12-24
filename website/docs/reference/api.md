@@ -145,6 +145,7 @@ Start with `dq.billingPeriods(options)`. The options are `start`, `every`, `coun
 | Method | What it does |
 | --- | --- |
 | `.list()` | Returns a list of `{ start, end, days }`. |
+| `.share({ from, to })` | Returns `{ days, of, share }` for the part of a period that is used. `from` is the first day used and `to` is the last. Pass one or both. |
 
 </For>
 
@@ -156,6 +157,9 @@ Start with `dq::billing_periods(start, every, count)`. The values are the same a
 | --- | --- |
 | `.day(day)` | Sets the day of the month that periods start on, when the first month is too short to have it. |
 | `.list()` | Returns a `Vec<BillingPeriod>`. |
+| `.share_from(date)` | Returns a `PeriodShare` for the days from a date to the end of its period. |
+| `.share_to(date)` | Returns one for the days from the start of the period to a date, including it. |
+| `.share_between(from, to)` | Returns one for the days between two dates in the same period, including both. |
 
 </For>
 
@@ -231,5 +235,33 @@ Each `date` is text such as `"2026-12-23"`, or a `Date`.
 <For lang="rust">
 
 `dq::with_weekend(days)` returns a `Result` with a `DateQuery`, which has the functions above and uses other weekend days. Pass one day or a list, and leave at least one weekday.
+
+</For>
+
+## Financial year
+
+<For lang="typescript">
+
+`dq.financialYear(options)` returns a copy of `dq` whose years, half-years and quarters start in another month.
+
+| Option | What it is |
+| --- | --- |
+| `startsIn` | The month the year starts in, such as `'april'` |
+| `namedAfter` | Optional. `'start'` when 2027 is the year that starts in 2027, which is the default, or `'end'` when it is the one that ends in 2027 |
+
+To change the weekend too, use one after the other: `dq.withWeekend(days).financialYear(options)`.
+
+</For>
+
+<For lang="rust">
+
+`dq::financial_year(starts_in, named_after)` returns a `Result` with a `DateQuery` whose years, half-years and quarters start in another month.
+
+| Value | What it is |
+| --- | --- |
+| `starts_in` | The month the year starts in, such as `"april"` |
+| `named_after` | `NamedAfter::Start` when 2027 is the year that starts in 2027, or `NamedAfter::End` when it is the one that ends in 2027 |
+
+To change the weekend too, use one after the other: `dq::with_weekend(days)?.financial_year(starts_in, named_after)?`.
 
 </For>

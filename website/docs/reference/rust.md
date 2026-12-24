@@ -33,11 +33,13 @@ if let Some(date) = friday {
 | `dq::CalendarEvent` | What the events of a calendar file look like |
 | `dq::ScheduledDate` | One date in a schedule, with `due`, `date` and `moved()` |
 | `dq::WorkingDay` | Which way to move a date, `Next` or `Previous` |
-| `dq::BillingPeriods` | Billing periods waiting for `.list()` |
+| `dq::BillingPeriods` | Billing periods waiting for `.list()` or a share |
 | `dq::BillingPeriod` | One period, with `start`, `end` and `days` |
+| `dq::PeriodShare` | How much of a period is used, with `days`, `of` and `share()` |
 | `dq::PaymentTerms` | Payment terms waiting for `.due_date()` |
 | `dq::WorkingDays` | What `dq::working_days()` returns |
-| `dq::DateQuery` | What `dq::with_weekend()` returns |
+| `dq::NamedAfter` | Which calendar year names a financial year, `Start` or `End` |
+| `dq::DateQuery` | What `dq::with_weekend()` and `dq::financial_year()` return |
 | `dq::Error` | What went wrong |
 
 To accept the same input in your own function, use `impl Into`:
@@ -84,9 +86,12 @@ match dq::all("tue").within("2026-03") {
 | `NoWorkingDayInMonth` | `.move_within_month()` found no working day in the month |
 | `ScheduleOutOfRange` | The schedule goes past the year 9999, or never lands on a working day |
 | `BillingPeriodOutOfRange` | The billing periods go past the year 9999 |
+| `DateOutsidePeriods` | The date to work out a share for is not in any of the billing periods |
+| `ShareAcrossPeriods` | `.share_between()` was given dates in different billing periods |
 | `InvalidTerms` | The payment terms are not recognised |
 | `DueDateOutOfRange` | The due date is outside the years 0000 to 9999 |
-| `InvalidDate` | The date on an invoice, or the date to count working days from or find the next one after, is not a date |
+| `InvalidDate` | The date on an invoice, or the date to count working days from, find the next one after or work out a share from, is not a date |
+| `InvalidMonth` | The month a financial year starts in is not recognised |
 | `InvalidTitle` | The title of a calendar event is blank |
 | `InvalidId` | The id of a calendar event is blank |
 | `WorkingDayOutOfRange` | The working day is outside the years 0000 to 9999 |
@@ -101,6 +106,10 @@ match dq::all("tue").within("2026-03") {
 | `day: 31` | `.day(31)` |
 | `on: 'last fri'` | `.on("last fri")` |
 | `dq.billingPeriods({ start, every, count })` | `dq::billing_periods(start, every, count)` |
+| `.share({ from })`, `.share({ to })` | `.share_from(date)`, `.share_to(date)` |
+| `.share({ from, to })` | `.share_between(from, to)` |
+| `share` | `share()` |
+| `dq.financialYear({ startsIn: 'april' })` | `dq::financial_year("april", NamedAfter::Start)` |
 | `dq.paymentTerms(terms).dueDate(date)` | `dq::payment_terms(terms).due_date(date)` |
 | `.moveTo('next working day')` | `.move_to(WorkingDay::Next)` |
 | `{ sameMonth: true }` | `.move_within_month(WorkingDay::Next)` |

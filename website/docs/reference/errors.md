@@ -123,6 +123,42 @@ The number of days to add also has to be a whole number.
 
 </For>
 
+## Date outside the billing periods
+
+```js run
+dq.billingPeriods({ start: '2027-01-01', every: 'month', count: 3 })
+  .share({ from: '2027-04-01' })
+```
+
+```rust run
+dq::billing_periods("2027-01-01", "month", 3)
+    .share_from("2027-04-01")?
+```
+
+## Dates in different billing periods
+
+```js run
+dq.billingPeriods({ start: '2027-01-01', every: 'month', count: 3 })
+  .share({ from: '2027-01-22', to: '2027-02-07' })
+```
+
+```rust run
+dq::billing_periods("2027-01-01", "month", 3)
+    .share_between("2027-01-22", "2027-02-07")?
+```
+
+## Invalid financial year
+
+```js run
+dq.financialYear({ startsIn: 'q2' })
+```
+
+```rust run
+dq::financial_year("q2", dq::NamedAfter::Start)?
+    .count("fri")
+    .within(2027)?
+```
+
 ## Period that isn't recognised
 
 <For lang="typescript">

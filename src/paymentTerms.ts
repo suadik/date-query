@@ -6,6 +6,7 @@ import { parseMove } from './move';
 import type { Move, MoveOptions, WorkingDay } from './move';
 import { readDate } from './period';
 import type { PeriodInput } from './period';
+import type { Settings } from './settings';
 
 export type Days = `${number} day` | `${number} days`;
 
@@ -42,20 +43,20 @@ function parseTerms(terms: Terms): AddTerms {
 
 function createTerms(
     addTerms: AddTerms,
-    weekend: ReadonlySet<number>,
+    settings: Settings,
     move: Move = due => due,
     holidays: readonly Exclusion[] = [],
 ): PaymentTerms {
-    const isDayOff = (date: Date) => weekend.has(date.getUTCDay()) || isExcluded(formatDate(date), holidays);
+    const isDayOff = (date: Date) => settings.weekend.has(date.getUTCDay()) || isExcluded(formatDate(date), holidays);
 
     return {
-        holidays: periods => createTerms(addTerms, weekend, move, [...holidays, ...parseExclusions(periods, 'holiday')]),
-        moveTo: (day, options) => createTerms(addTerms, weekend, parseMove(day, options, RANGE_ERROR), holidays),
+        holidays: periods =>
+            createTerms(addTerms, settings, move, [...holidays, ...parseExclusions(periods, 'holiday', settings.year)]),
+        moveTo: (day, options) => createTerms(addTerms, settings, parseMove(day, options, RANGE_ERROR), holidays),
         dueDate: invoiceDate => formatDate(move(addTerms(readDate(invoiceDate)), isDayOff)),
     };
 }
 
-/** `weekend` holds the numbers (0 = Sunday) of the weekend days. */
-export function parsePaymentTerms(terms: Terms, weekend: ReadonlySet<number>): PaymentTerms {
-    return createTerms(parseTerms(terms), weekend);
+export function parsePaymentTerms(terms: Terms, settings: Settings): PaymentTerms {
+    return createTerms(parseTerms(terms), settings);
 }

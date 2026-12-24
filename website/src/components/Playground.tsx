@@ -10,6 +10,8 @@ const PRESETS = [
   { label: 'Working days', query: "dq.get.count('weekday')\n  .except(['2026-12-24', '2026-12-25'])\n  .in('dec 2026')" },
   { label: 'Summer weekends', query: "dq.get.all('weekend')\n  .from('jun 2026').to('aug 2026')" },
   { label: 'Installments', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 6 })\n  .holidays(['2027-05-31'])\n  .moveTo('next working day')\n  .list()" },
+  { label: 'Next payment', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 12 })\n  .moveTo('next working day')\n  .next('2027-02-10')" },
+  { label: 'Calendar file', query: "dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })\n  .moveTo('next working day')\n  .toCalendar({ title: 'Installment {n} of {count}' })" },
   { label: 'Payday', query: "dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 12 })\n  .list()" },
   { label: 'Billing periods', query: "dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 6 })\n  .list()" },
   { label: 'Invoice due date', query: "dq.paymentTerms('30 days')\n  .moveTo('next working day')\n  .dueDate('2027-01-15')" },
@@ -31,6 +33,8 @@ const isScheduled = (value: unknown): value is ScheduledDate => typeof value ===
 
 const isPeriod = (value: unknown): value is BillingPeriod => typeof value === 'object' && value !== null && 'days' in value
 
+const isCalendarFile = (value: unknown) => typeof value === 'string' && value.startsWith('BEGIN:VCALENDAR')
+
 /** The date to draw for an item in a result. A billing period is drawn on the day it starts. */
 const dateOf = (item: unknown) => isScheduled(item) ? item.date : isPeriod(item) ? item.start : item
 
@@ -40,6 +44,12 @@ function summarize(value: unknown): string {
       return value.length === 1 ? '1 period' : `${value.length} periods, shown by their first day`
     }
     return value.length === 0 ? 'No dates match' : value.length === 1 ? '1 date' : `${value.length} dates`
+  }
+  if (isScheduled(value)) {
+    return summarize(value.date)
+  }
+  if (isCalendarFile(value)) {
+    return 'The text of an .ics file'
   }
   if (isDate(value)) {
     return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -52,7 +62,7 @@ function summarize(value: unknown): string {
 /** What to add to a query that stops at an object. */
 function howToFinish(value: object): string {
   if ('list' in value) {
-    return 'End it with .list()'
+    return 'toCalendar' in value ? 'End it with .list(), .next(...) or .toCalendar(...)' : 'End it with .list()'
   }
   if ('dueDate' in value) {
     return 'End it with .dueDate(...)'
@@ -69,7 +79,7 @@ function answerQuery(query: string): Answer {
   }
   try {
     const value = runQuery(query, dq)
-    if (typeof value === 'object' && !Array.isArray(value)) {
+    if (typeof value === 'object' && !Array.isArray(value) && !isScheduled(value)) {
       return { summary: 'Finish the query', output: howToFinish(value!), dates: [] }
     }
     // A count has no dates of its own, so draw the ones that were counted.

@@ -155,7 +155,32 @@ dq.schedule({ start: '2027-01-01', every: 'month', on: 'last fri', count: 3 }).l
 
 `on` takes `first`, `second`, `third`, `fourth` or `last`, then a day, `weekday` or `weekend`. The schedule begins on the first such day that is not before `start`.
 
+To find the next payment, use `.next()`. It returns the first one after a date, or `undefined` when the schedule has ended:
+
+```
+const payments = dq.schedule({ start: '2027-01-31', every: 'month', count: 12 })
+  .moveTo('next working day')
+
+payments.next('2027-02-10')
+// { due: '2027-02-28', date: '2027-03-01', moved: true }
+```
+
 The [schedule guide](https://suadik.github.io/date-query/guide/build-a-schedule) has more examples.
+
+# Calendar files
+Save a schedule as an `.ics` file, which opens in Google Calendar, Outlook and Apple Calendar. Each date is an all-day event.
+
+```
+const file = dq.schedule({ start: '2027-01-31', every: 'month', count: 3 })
+  .moveTo('next working day')
+  .toCalendar({ title: 'Installment {n} of {count}', reminder: '1 day' })
+
+require('fs').writeFileSync('installments.ics', file)
+```
+
+- `reminder` is optional, and set for 9 in the morning. Some calendar apps ignore reminders in files you import.
+- Add an `id`, such as `'order-1042'`, when several schedules go in one calendar. Otherwise a calendar can take two with the same title and dates for one.
+- The file is a snapshot. If the schedule changes, make a new one.
 
 # Billing periods
 Get the start, end and number of days of each period, for subscriptions and part-month charges.

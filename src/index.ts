@@ -3,6 +3,7 @@ import type * as billingPeriods from './billingPeriods';
 import { DEFAULT_WEEKEND, parseDays, parseWeekend } from './days';
 import type * as days from './days';
 import { QueryError } from './error';
+import type * as ics from './ics';
 import type * as monthDay from './monthDay';
 import type * as move from './move';
 import { parsePaymentTerms } from './paymentTerms';
@@ -31,7 +32,7 @@ interface Getter {
 
 interface DateQuery {
     get: Getter;
-    /** Repeat a date, such as a payment every month. Finish with list(). */
+    /** Repeat a date, such as a payment every month. Finish with list(), next() or toCalendar(). */
     schedule(options: dq.ScheduleOptions): dq.Schedule;
     /** Split time into billing periods, such as a month each. Finish with list(). */
     billingPeriods(options: dq.BillingPeriodOptions): dq.BillingPeriods;
@@ -84,6 +85,7 @@ declare namespace dq {
     export type WorkingDay = move.WorkingDay;
     export type MoveOptions = move.MoveOptions;
     export type Schedule = schedule.Schedule;
+    export type CalendarOptions = ics.CalendarOptions;
     export type BillingPeriodOptions = billingPeriods.BillingPeriodOptions;
     export type BillingPeriod = billingPeriods.BillingPeriod;
     export type BillingPeriods = billingPeriods.BillingPeriods;

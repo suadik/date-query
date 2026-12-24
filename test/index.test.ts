@@ -790,3 +790,156 @@ test('rejects invalid payment terms', () => {
     assert.throws(() => dq.paymentTerms('99999999999999999999 days').dueDate('2027-01-01'), range);
     assert.throws(() => terms.holidays(9999).moveTo('next working day').dueDate('9998-12-31'), range);
 });
+
+const installments = dq.schedule({ start: '2027-01-31', every: 'month', count: 3 }).moveTo('next working day');
+
+/** The value of each line with this name. Folded lines are joined first. */
+const values = (file: string, name: string) => file.replace(/\r\n /g, '').split('\r\n')
+    .filter(line => line.startsWith(`${name}:`))
+    .map(line => line.slice(name.length + 1));
+
+test('writes each date as an all-day event', () => {
+    const file = installments.toCalendar({ title: 'Installment {n} of {count}' });
+    const [created] = values(file, 'DTSTAMP');
+    assert.match(created, /^\d{8}T\d{6}Z$/);
+
+    // The Rust crate has the same file in its tests.
+    const expected = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//dates-query//dates-query//EN
+BEGIN:VEVENT
+UID:2027-01-31-1-e73989f2@dates-query
+DTSTAMP:NOW
+DTSTART;VALUE=DATE:20270201
+SUMMARY:Installment 1 of 3
+DESCRIPTION:Due 31 Jan 2027\\, moved to the next working day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-28-2-e73989f2@dates-query
+DTSTAMP:NOW
+DTSTART;VALUE=DATE:20270301
+SUMMARY:Installment 2 of 3
+DESCRIPTION:Due 28 Feb 2027\\, moved to the next working day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-31-3-e73989f2@dates-query
+DTSTAMP:NOW
+DTSTART;VALUE=DATE:20270331
+SUMMARY:Installment 3 of 3
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
+`;
+    assert.equal(file.replace(new RegExp(created, 'g'), 'NOW'), expected.replace(/\n/g, '\r\n'));
+});
+
+test('says which way a date moved in the calendar', () => {
+    const first = dq.schedule({ start: '2027-05-01', every: 'month', count: 1 });
+    const description = (schedule: dq.Schedule) => values(schedule.toCalendar({ title: 'Rent' }), 'DESCRIPTION');
+
+    assert.deepEqual(
+        description(first.moveTo('previous working day')),
+        ['Due 1 May 2027\\, moved to the previous working day'],
+    );
+    assert.deepEqual(
+        description(first.moveTo('previous working day', { sameMonth: true })),
+        ['Due 1 May 2027\\, moved to the next working day'],
+    );
+    assert.deepEqual(description(first), []);
+});
+
+test('sets calendar reminders for nine in the morning', () => {
+    const triggers = (reminder: dq.CalendarOptions['reminder']) =>
+        values(installments.toCalendar({ title: 'Rent', reminder }), 'TRIGGER');
+
+    assert.deepEqual(triggers(undefined), []);
+    assert.deepEqual(triggers('0 days'), Array(3).fill('PT9H'));
+    assert.deepEqual(triggers('1 day'), Array(3).fill('-PT15H'));
+    assert.deepEqual(triggers('2 days'), Array(3).fill('-P1DT15H'));
+    assert.deepEqual(triggers('7 days'), Array(3).fill('-P6DT15H'));
+});
+
+test('gives the events of each schedule their own ids', () => {
+    const ids = (title: string, id?: string) => values(installments.toCalendar({ title, id }), 'UID');
+
+    assert.deepEqual(ids('Rent'), ids('Rent'));
+    assert.notDeepEqual(ids('Rent'), ids('Car'));
+    assert.equal(ids('Prêt 🏠')[0], '2027-01-31-1-159e8d41@dates-query');
+    assert.equal(ids('Rent', 'order-1042')[0], '2027-01-31-1-order-1042@dates-query');
+});
+
+test('keeps calendar text inside its line', () => {
+    const file = installments.toCalendar({ title: 'Rent, flat 2; a\\b\r\nEND:VEVENT\nx\ry', id: 'a\nb' });
+
+    assert.equal(values(file, 'SUMMARY')[0], 'Rent\\, flat 2\\; a\\\\b\\nEND:VEVENT\\nx\\ny');
+    assert.equal(values(file, 'UID')[0], '2027-01-31-1-a\\nb@dates-query');
+    assert.equal(file.split('\r\nEND:VEVENT\r\n').length, 4);
+});
+
+test('splits long calendar lines at 75 bytes', () => {
+    for (const text of ['é', '🏠', 'a🏠é日']) {
+        const title = text.repeat(60);
+        const file = installments.toCalendar({ title });
+        assert.ok(file.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
+        assert.deepEqual(values(file, 'SUMMARY'), Array(3).fill(title));
+    }
+});
+
+test('rejects invalid calendar options', () => {
+    const invalid = (options: object, error: string) =>
+        assert.throws(() => installments.toCalendar({ title: 'Rent', ...options }), { error });
+
+    for (const title of [undefined, '', ' ', 5]) {
+        invalid({ title }, 'title should be the text to show on each event');
+    }
+    for (const id of ['', ' ', 5, null]) {
+        invalid({ id }, 'id should be text such as "order-1042"');
+    }
+    for (const reminder of ['day', '-1 days', '1.5 days', '1 hour', '', 1, null]) {
+        invalid({ reminder }, 'reminder should be a number of days such as "1 day"');
+    }
+});
+
+test('finds the next date in a schedule', () => {
+    const next = (date: string) => installments.next(date)?.date;
+
+    assert.equal(next('2020-01-01'), '2027-02-01');
+    // The date that a payment moved to counts, not the date it was due.
+    assert.equal(next('2027-01-31'), '2027-02-01');
+    assert.equal(next('2027-02-01'), '2027-03-01');
+    assert.equal(next('2027-03-30'), '2027-03-31');
+    assert.equal(next('2027-03-31'), undefined);
+    assert.deepEqual(installments.next('2027-02-10'), { due: '2027-02-28', date: '2027-03-01', moved: true });
+});
+
+test('finds the same next date as the list', () => {
+    const base = dq.schedule({ start: '2027-01-30', every: 'day', count: 60 }).holidays(['2027-02-01', '2027-03-26']);
+    const schedules = [
+        base,
+        base.moveTo('next working day'),
+        base.moveTo('previous working day'),
+        base.moveTo('next working day', { sameMonth: true }),
+        base.moveTo('previous working day', { sameMonth: true }),
+        base.skipDaysOff(),
+        base.skipHolidays(),
+    ];
+    for (const schedule of schedules) {
+        const dates = datesOf(schedule);
+        for (let day = 0; day < 100; day++) {
+            const after = iso(Date.UTC(2027, 0, 20 + day));
+            assert.equal(schedule.next(after)?.date, dates.filter(date => date > after).sort()[0]);
+        }
+    }
+});
+
+test('rejects an invalid date to find the next one after', () => {
+    for (const date of ['feb 2027', '2027-02-30', '', undefined]) {
+        assert.throws(() => installments.next(date as string), { error: 'date should be a date such as "2027-01-31"' });
+    }
+    // A schedule that ends outside the calendar still has a next date before that.
+    const last = dq.schedule({ start: '9999-12-30', every: 'day', count: 5 });
+    assert.equal(last.next('9999-12-30')?.date, '9999-12-31');
+    assert.throws(() => last.next('9999-12-31'), /outside the years/);
+});

@@ -90,6 +90,14 @@ Start one with `dq.schedule(options)`.
 | `.skipDaysOff()` | Drops them, and adds dates at the end to keep the count. |
 | `.skipHolidays()` | The same, but only for holidays. |
 | `.list()` | Returns a list of `{ due, date, moved }`. |
+| `.next(date)` | Returns the first `{ due, date, moved }` after a date, or `undefined` when there is none. |
+| `.toCalendar(options)` | Returns the text of an `.ics` file. |
+
+| Calendar option | What it is |
+| --- | --- |
+| `title` | The title of each event. `{n}` is its number and `{count}` is how many there are |
+| `reminder` | Optional. How long before each date to remind, at 9 in the morning, such as `'1 day'` |
+| `id` | Optional. Your own name for the schedule, which keeps its events apart from others in the same calendar |
 
 `.moveTo()` accepts `{ sameMonth: true }` as a second value, to move the other way when the date would leave its month. If you use more than one of `.moveTo()`, `.skipDaysOff()` and `.skipHolidays()`, the last one applies.
 
@@ -115,6 +123,14 @@ Start one with `dq::schedule(start, every, count)`.
 | `.skip_days_off()` | Drops them, and adds dates at the end to keep the count. |
 | `.skip_holidays()` | The same, but only for holidays. |
 | `.list()` | Returns a `Vec<ScheduledDate>`. |
+| `.next(date)` | Returns an `Option<ScheduledDate>` with the first one after a date. |
+| `.to_calendar(event)` | Returns a `String` with the text of an `.ics` file. Pass a title or a `CalendarEvent`. |
+
+| Calendar event | What it does |
+| --- | --- |
+| `CalendarEvent::new(title)` | Sets the title of each event. `{n}` is its number and `{count}` is how many there are. |
+| `.reminder(days)` | Reminds that many days before each date, at 9 in the morning. |
+| `.id(id)` | Sets your own name for the schedule, which keeps its events apart from others in the same calendar. |
 
 If you use more than one of the methods that move or skip dates, the last one applies.
 

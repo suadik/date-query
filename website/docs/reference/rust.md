@@ -29,7 +29,8 @@ if let Some(date) = friday {
 | `dq::DayQuery<T>` | A query that has its days but no period yet |
 | `dq::RangeQuery<T>` | A query waiting for `.to()` |
 | `dq::Interval` | How often a schedule or billing period repeats, such as `"2 weeks"` |
-| `dq::Schedule` | A schedule waiting for `.list()` |
+| `dq::Schedule` | A schedule waiting for `.list()`, `.next()` or `.to_calendar()` |
+| `dq::CalendarEvent` | What the events of a calendar file look like |
 | `dq::ScheduledDate` | One date in a schedule, with `due`, `date` and `moved()` |
 | `dq::WorkingDay` | Which way to move a date, `Next` or `Previous` |
 | `dq::BillingPeriods` | Billing periods waiting for `.list()` |
@@ -85,7 +86,9 @@ match dq::all("tue").within("2026-03") {
 | `BillingPeriodOutOfRange` | The billing periods go past the year 9999 |
 | `InvalidTerms` | The payment terms are not recognised |
 | `DueDateOutOfRange` | The due date is outside the years 0000 to 9999 |
-| `InvalidDate` | The date on an invoice, or the date to count working days from, is not a date |
+| `InvalidDate` | The date on an invoice, or the date to count working days from or find the next one after, is not a date |
+| `InvalidTitle` | The title of a calendar event is blank |
+| `InvalidId` | The id of a calendar event is blank |
 | `WorkingDayOutOfRange` | The working day is outside the years 0000 to 9999 |
 
 ## Coming from the npm package
@@ -101,6 +104,8 @@ match dq::all("tue").within("2026-03") {
 | `dq.paymentTerms(terms).dueDate(date)` | `dq::payment_terms(terms).due_date(date)` |
 | `.moveTo('next working day')` | `.move_to(WorkingDay::Next)` |
 | `{ sameMonth: true }` | `.move_within_month(WorkingDay::Next)` |
+| `.toCalendar({ title })` | `.to_calendar(title)` |
+| `reminder: '1 day'`, `id: 'order-1042'` | `CalendarEvent::new(title).reminder(1).id("order-1042")` |
 | `moved` | `moved()` |
 
 Two things also behave differently:

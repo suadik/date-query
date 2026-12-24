@@ -7,7 +7,7 @@ import type { Move, MoveOptions, WorkingDay } from './move';
 import { readDate } from './period';
 import type { PeriodInput } from './period';
 
-type Days = `${number} day` | `${number} days`;
+export type Days = `${number} day` | `${number} days`;
 
 /** How long a customer has to pay: "30 days" from the invoice date, or "30 days from month end". */
 export type Terms = Days | `${Days} from month end`;

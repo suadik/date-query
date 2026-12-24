@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.5.0 (unreleased)
+## 1.6.0 (unreleased)
+
+### Added
+
+- `.toCalendar()` turns a schedule into the text of an `.ics` file, which opens in Google Calendar, Outlook and Apple Calendar: `dq.schedule({ start: '2027-01-31', every: 'month', count: 3 }).toCalendar({ title: 'Installment {n} of {count}' })`. It can add a reminder.
+- `.next()` finds the next date in a schedule after any date, such as the next payment: `schedule.next('2027-02-10')`.
+
+## 1.5.0 (2026-12-23)
 
 ### Added
 

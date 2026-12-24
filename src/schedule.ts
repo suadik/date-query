@@ -1,10 +1,13 @@
 import { formatDate } from './dates';
 import { isExcluded, parseExclusions } from './exclusions';
 import type { Exclusion } from './exclusions';
+import { formatCalendar } from './ics';
+import type { CalendarOptions } from './ics';
 import { parseMonthDay } from './monthDay';
 import type { MonthDay } from './monthDay';
 import { parseMove } from './move';
 import type { MoveOptions, WorkingDay } from './move';
+import { readDate } from './period';
 import type { PeriodInput } from './period';
 import { checkCount, parseRepeat } from './repeat';
 import type { Interval, Repeat } from './repeat';
@@ -48,6 +51,10 @@ export interface Schedule {
     skipHolidays(): Schedule;
     /** Every date in the schedule. */
     list(): ScheduledDate[];
+    /** The first date to use that is after a date, or undefined when the schedule has ended by then. */
+    next(date: string): ScheduledDate | undefined;
+    /** Every date as the text of an .ics file, which calendar apps can open. Each is an all-day event. */
+    toCalendar(options: CalendarOptions): string;
 }
 
 /** Turns a due date into the date to use, or undefined to skip it. */
@@ -65,6 +72,23 @@ function createSchedule(
     const change = (next: Adjust) => createSchedule(dueDate, count, weekend, next, holidays);
     const isWeekend = (date: Date) => weekend.has(date.getUTCDay());
 
+    /** Works out the dates one at a time, in order. */
+    function* dates(): Generator<ScheduledDate, void> {
+        const isHoliday = (date: Date) => isExcluded(formatDate(date), holidays);
+
+        // A schedule that skips every date ends when it leaves the calendar.
+        for (let index = 0, found = 0; found < count; index++) {
+            const dueOn = dueDate(index);
+            const adjusted = adjust(dueOn, isHoliday);
+            if (adjusted) {
+                const due = formatDate(dueOn);
+                const date = formatDate(adjusted);
+                yield { due, date, moved: date !== due };
+                found++;
+            }
+        }
+    }
+
     return {
         holidays: periods =>
             createSchedule(dueDate, count, weekend, adjust, [...holidays, ...parseExclusions(periods, 'holiday')]),
@@ -77,22 +101,20 @@ function createSchedule(
         skipDaysOff: () => change((due, isHoliday) => isWeekend(due) || isHoliday(due) ? undefined : due),
         skipHolidays: () => change((due, isHoliday) => isHoliday(due) ? undefined : due),
 
-        list() {
-            const isHoliday = (date: Date) => isExcluded(formatDate(date), holidays);
-            const dates: ScheduledDate[] = [];
+        list: () => [...dates()],
 
-            // A schedule that skips every date ends when it leaves the calendar.
-            for (let index = 0; dates.length < count; index++) {
-                const dueOn = dueDate(index);
-                const adjusted = adjust(dueOn, isHoliday);
-                if (adjusted) {
-                    const due = formatDate(dueOn);
-                    const date = formatDate(adjusted);
-                    dates.push({ due, date, moved: date !== due });
+        next(text) {
+            const after = formatDate(readDate(text));
+            for (const scheduled of dates()) {
+                // Moving dates never changes their order, so the first match is the next one.
+                if (scheduled.date > after) {
+                    return scheduled;
                 }
             }
-            return dates;
+            return undefined;
         },
+
+        toCalendar: options => formatCalendar([...dates()], options),
     };
 }
 

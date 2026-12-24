@@ -45,7 +45,8 @@ function countDays(days: dq.Days, period: dq.PeriodInput): number {
 | `dq.RangeQuery<Result>` | A query waiting for `.to()` |
 | `dq.ScheduleOptions` | What `dq.schedule()` accepts |
 | `dq.Interval` | How often a schedule repeats, such as `'2 weeks'` |
-| `dq.Schedule` | A schedule waiting for `.list()` |
+| `dq.Schedule` | A schedule waiting for `.list()`, `.next()` or `.toCalendar()` |
+| `dq.CalendarOptions` | What `.toCalendar()` accepts |
 | `dq.ScheduledDate` | One date in a schedule: `{ due, date, moved }` |
 | `dq.MonthDay` | A day of the week in a month, such as `'last fri'` |
 | `dq.BillingPeriodOptions` | What `dq.billingPeriods()` accepts |

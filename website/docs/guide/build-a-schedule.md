@@ -4,7 +4,7 @@ description: "Repeat a date for payments, payroll and billing, and decide what h
 
 # Build a schedule
 
-A schedule starts on a date and repeats. Finish it with `.list()`.
+A schedule starts on a date and repeats. Finish it with `.list()`, ask for the [next date](#the-next-date), or [add it to a calendar](./add-to-a-calendar.md).
 
 <For lang="rust">
 
@@ -53,6 +53,24 @@ dq::schedule("2027-01-31", "month", 3)
     .move_within_month(dq::WorkingDay::Next)
     .list()?
 ```
+
+## The next date
+
+Find the next payment after any date, such as today, without listing the whole schedule.
+
+```js run
+dq.schedule({ start: '2027-01-31', every: 'month', count: 12 })
+  .moveTo('next working day')
+  .next('2027-02-10')
+```
+
+```rust run
+dq::schedule("2027-01-31", "month", 12)
+    .move_to(dq::WorkingDay::Next)
+    .next("2027-02-10")?
+```
+
+A payment on the date you pass doesn't count, and a moved payment counts on the date it moved to. After the last one, you get <Code ts="undefined" rust="None" />.
 
 ## Payroll
 

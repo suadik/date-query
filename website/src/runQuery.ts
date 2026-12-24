@@ -136,6 +136,10 @@ function formatItem(value: unknown): string {
 
 /** Write a result the way it would look in JavaScript. */
 export function formatResult(value: unknown, limit = Infinity): string {
+  // A calendar file reads best the way it is written.
+  if (typeof value === 'string' && value.includes('\r\n')) {
+    return value.trimEnd()
+  }
   if (Array.isArray(value)) {
     const items = value.slice(0, limit).map(formatItem)
     if (value.length > limit) {

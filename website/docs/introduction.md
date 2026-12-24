@@ -33,6 +33,8 @@ dq::schedule("2027-01-31", "month", 3)
 
 `due` is the date by the rule, and `date` is the one to use. [More on schedules](./guide/build-a-schedule.md)
 
+You can also find the [next payment](./guide/build-a-schedule.md#the-next-date) after a date, or [add the payments to a calendar](./guide/add-to-a-calendar.md).
+
 ## Payroll
 
 Pay on the 25th, or on the working day before it.
@@ -142,6 +144,7 @@ For deliveries and support deadlines, [count working days](./guide/count-working
 <Card title="Playground" icon="playground" to="/playground">Try TypeScript queries in the browser and see them on a calendar.</Card>
 <Card title="Find dates" icon="find" to="/guide/find-dates">Get every date, the first, the last, or a count.</Card>
 <Card title="Build a schedule" icon="schedule" to="/guide/build-a-schedule">Repeat a date for installments, payroll and subscriptions.</Card>
+<Card title="Add to a calendar" icon="calendar" to="/guide/add-to-a-calendar">Save a schedule as a file that calendar apps can open.</Card>
 <Card title="Split into billing periods" icon="billing" to="/guide/split-into-billing-periods">Get the start, end and length of each period.</Card>
 <Card title="Work out due dates" icon="invoice" to="/guide/work-out-due-dates">Find when an invoice has to be paid.</Card>
 <Card title="Count working days" icon="working" to="/guide/count-working-days">Find the date five working days from now.</Card>

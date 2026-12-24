@@ -24,7 +24,7 @@ dq::count("tue").within(2026)?
 
 ## A quarter or half-year
 
-They follow the calendar, so `q1` is January to March and `h1` is January to June.
+They follow the calendar, so `q1` is January to March and `h1` is January to June. To start them in another month, use [a financial year](#a-financial-year).
 
 ```js run
 dq.get.last('fri').in('q1 2027')
@@ -40,6 +40,48 @@ dq.get.count('mon').in('h1 2027')
 
 ```rust run
 dq::count("mon").within("h1 2027")?
+```
+
+## A financial year
+
+Make a copy whose years start in another month. Here `q1` is April to June.
+
+```js run
+dq.financialYear({ startsIn: 'april' })
+  .get.last('fri').in('q1 2027')
+```
+
+```rust run
+dq::financial_year("april", dq::NamedAfter::Start)?
+    .last("fri")
+    .within("q1 2027")?
+```
+
+Years and half-years follow it too, including the ones you leave out or add as holidays. Named months such as <Code ts="'mar 2027'" rust='"mar 2027"' /> stay in their calendar year. The year starts on the first day of the month, so the UK tax year, which starts on 6 April, is not covered.
+
+### Named after the year it ends in
+
+<For lang="typescript">
+
+By default, 2027 is the year that starts in 2027. Some countries, such as Australia, name it after the year it ends in, so 2027 starts in July 2026.
+
+</For>
+
+<For lang="rust">
+
+`NamedAfter::Start` makes 2027 the year that starts in 2027. Some countries, such as Australia, name it after the year it ends in, so 2027 starts in July 2026.
+
+</For>
+
+```js run
+dq.financialYear({ startsIn: 'july', namedAfter: 'end' })
+  .get.first('mon').in(2027)
+```
+
+```rust run
+dq::financial_year("july", dq::NamedAfter::End)?
+    .first("mon")
+    .within(2027)?
 ```
 
 ## A range

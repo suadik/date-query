@@ -59,7 +59,7 @@ You can also pay on [a day of the week](./guide/build-a-schedule.md#a-day-of-the
 
 ## Subscriptions
 
-Get the first and last day of each billing period, and its length for part-month charges.
+Get the first and last day of each billing period, and its length.
 
 ```js run
 dq.billingPeriods({
@@ -73,7 +73,7 @@ dq.billingPeriods({
 dq::billing_periods("2027-01-15", "month", 3).list()?
 ```
 
-[More on billing periods](./guide/split-into-billing-periods.md)
+[More on billing periods](./guide/split-into-billing-periods.md), including [what to charge](./guide/split-into-billing-periods.md#part-period-charges) a customer who joins or leaves partway through one.
 
 ## Invoices
 

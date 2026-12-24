@@ -82,7 +82,17 @@ dq.get.last('fri').in('q1 2027')       // '2027-03-26'
 dq.get.count('mon').in('h1 2027')      // 26
 ```
 
-Quarters and half-years follow the calendar, so `q1` is January to March.
+Quarters and half-years follow the calendar, so `q1` is January to March, unless you use a financial year.
+
+**Financial year**
+```
+const finance = dq.financialYear({ startsIn: 'april' })
+
+finance.get.last('fri').in('q1 2027')  // '2027-06-25'
+finance.get.count('fri').in(2027)      // 53, from April 2027 to March 2028
+```
+
+Years, half-years and quarters then start in that month, also in `.except()` and `.holidays()`. Named months, such as `'mar 2027'`, stay in their calendar year. Add `namedAfter: 'end'` when 2027 is the year that ends in 2027, such as July 2026 to June 2027.
 
 **First, last or nth date**
 ```
@@ -183,7 +193,7 @@ require('fs').writeFileSync('installments.ics', file)
 - The file is a snapshot. If the schedule changes, make a new one.
 
 # Billing periods
-Get the start, end and number of days of each period, for subscriptions and part-month charges.
+Get the start, end and number of days of each period, for subscriptions and part-period charges.
 
 ```
 dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 3 }).list()
@@ -194,6 +204,22 @@ dq.billingPeriods({ start: '2027-01-15', every: 'month', count: 3 }).list()
   { start: '2027-03-15', end: '2027-04-14', days: 31 }
 ]
 ```
+
+To charge for part of a period, use `.share()`. Pass `from` when a customer joins and `to` when they leave:
+
+```
+const monthly = dq.billingPeriods({ start: '2027-01-01', every: 'month', count: 3 })
+
+monthly.share({ from: '2027-01-22' })
+// { days: 10, of: 31, share: 0.3225806451612903 }
+
+monthly.share({ to: '2027-02-07' })
+// { days: 7, of: 28, share: 0.25 }
+```
+
+- Both dates count as days used, so `to` is the customer's last day.
+- Multiply the price by `share`, then round the charge. The share itself is not rounded.
+- A date outside the periods throws an `Error`. So do `from` and `to` in different periods.
 
 # Invoice due dates
 Set your payment terms once, then ask for the due date of each invoice.

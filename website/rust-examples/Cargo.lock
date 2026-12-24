@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "dates-query"
-version = "0.1.4"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea1c65f82cb3d296bb7ebec5361d92763081317966ef16f6b5e542738e72f5fa"
+checksum = "3224ef5122fb2d9b271ac6f0ada9900e2ec1775cf638166a2b2f4d28f38775d0"
 dependencies = [
  "jiff",
 ]

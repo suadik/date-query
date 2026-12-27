@@ -95,16 +95,16 @@ dq::count("weekday")
 
 ## Reuse your holidays
 
-dates-query has no built-in public holidays, because they differ by country and change each year. Set up your own list once and use it for every date.
+dates-query has no built-in list of public holidays, because they differ by country. Set up your own once and use it for every date. Holidays [on the same day every year](./leave-out-dates.md#every-year) or [around Easter](./leave-out-dates.md#easter-holidays) don't need a year.
 
 ```js run
-const work = dq.workingDays().holidays(['2026-12-25', '2027-01-01'])
+const work = dq.workingDays().holidays(['25 dec', '1 jan', 'good friday', 'easter monday'])
 
 work.add('2026-12-30', 3)
 ```
 
 ```rust run
-let work = dq::working_days().holidays(["2026-12-25", "2027-01-01"]);
+let work = dq::working_days().holidays(["25 dec", "1 jan", "good friday", "easter monday"]);
 
 work.add("2026-12-30", 3)?
 ```

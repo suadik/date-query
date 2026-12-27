@@ -233,6 +233,61 @@ test('leaves out dates, months and years', () => {
     assert.deepEqual(mondays.except([]).in(2026), mondays.in(2026));
 });
 
+test('leaves out days that come back every year', () => {
+    const everyDay = dq.get.all(['weekday', 'weekend']);
+    // The days that are missing from a range.
+    const leftOut = (holidays: dq.PeriodInput | dq.PeriodInput[], from: dq.PeriodInput, to: dq.PeriodInput) => {
+        const kept = new Set(everyDay.except(holidays).from(from).to(to));
+        return everyDay.from(from).to(to).filter(date => !kept.has(date));
+    };
+
+    assert.deepEqual(leftOut('25 dec', 2026, 2028), ['2026-12-25', '2027-12-25', '2028-12-25']);
+    for (const text of ['1 jan', '01 January', ' 1  JAN ']) {
+        assert.deepEqual(leftOut(text, 2026, 2027), ['2026-01-01', '2027-01-01']);
+    }
+    assert.deepEqual(leftOut('29 feb', 2023, 2028), ['2024-02-29', '2028-02-29']);
+    assert.deepEqual(leftOut(['25 dec', '2026-12-28', 'dec 2027'], 'dec 2026', 'dec 2027').length, 33);
+    assert.deepEqual(
+        leftOut(['maundy thursday', 'Good Friday', 'easter', 'EASTER MONDAY', 'ascension day', 'whit  monday', 'corpus christi'], 2027, 2027),
+        ['2027-03-25', '2027-03-26', '2027-03-28', '2027-03-29', '2027-05-06', '2027-05-17', '2027-05-27'],
+    );
+});
+
+test('finds Easter in any year', () => {
+    const easters = [
+        '1818-03-22', '1943-04-25', '1961-04-02', '2000-04-23', '2008-03-23', '2019-04-21', '2024-03-31', '2025-04-20',
+        '2026-04-05', '2027-03-28', '2028-04-16', '2038-04-25', '2049-04-18', '2076-04-19', '2285-03-22', '4089-04-10',
+    ];
+    for (const easter of easters) {
+        const [march, april] = [`mar ${easter.slice(0, 4)}`, `apr ${easter.slice(0, 4)}`];
+        const sundays = dq.get.all('sun').from(march).to(april);
+        for (const name of ['easter', 'Easter Sunday']) {
+            assert.deepEqual(dq.get.all('sun').except(name).from(march).to(april), sundays.filter(date => date !== easter));
+        }
+    }
+});
+
+test('uses yearly holidays in schedules, due dates and working days', () => {
+    const holidays = ['25 dec', '1 jan', 'good friday', 'easter monday'];
+
+    const payments = dq.schedule({ start: '2026-12-25', every: 'year', count: 3 }).holidays(holidays);
+    assert.deepEqual(datesOf(payments.moveTo('next working day')), ['2026-12-28', '2027-12-27', '2028-12-26']);
+    assert.equal(dq.workingDays().holidays(holidays).next('2027-03-25'), '2027-03-30');
+    assert.equal(dq.workingDays().holidays(holidays).isWorkingDay('2030-12-25'), false);
+    assert.equal(
+        dq.paymentTerms('30 days').holidays(holidays).moveTo('next working day').dueDate('2027-02-24'),
+        '2027-03-30',
+    );
+});
+
+test('rejects days that no year has, and only takes yearly days to leave out', () => {
+    for (const text of ['31 apr', '30 feb', '0 jan', '32 dec', 'dec 25', '25', '25 dez', '25th dec', 'easter friday', 'constructor']) {
+        assert.throws(() => dq.workingDays().holidays(text), { error: `invalid holiday: "${text}"` });
+    }
+    assert.deepEqual(dq.get.all('fri').in('25 dec'), []);
+    assert.deepEqual(dq.get.all('fri').in('good friday'), []);
+});
+
 test('adds up repeated exceptions without changing the original query', () => {
     const mondays = dq.get.all('mon');
     const some = mondays.except('2026-12-07');
@@ -888,6 +943,48 @@ test('matches nothing in a financial year outside the years 0000 to 9999', () =>
     assert.deepEqual(end.get.all('fri').in('0000'), []);
     assert.equal(end.get.last('fri').in(9999), '9999-03-26');
     assert.throws(() => start.workingDays().holidays(9999), { error: 'invalid holiday: "9999"' });
+
+    const uk = dq.financialYear({ startsOn: '6 april' });
+    assert.deepEqual(uk.get.all('fri').in('q3 9999'), []);
+    assert.equal(uk.get.last('weekday').in('q2 9999'), '9999-10-05');
+});
+
+test('starts financial years on any day', () => {
+    const uk = dq.financialYear({ startsOn: '6 april' });
+    const limits = (finance: dq.DateQuery, period: dq.PeriodInput) =>
+        [finance.get.first(['weekday', 'weekend']).in(period), finance.get.last(['weekday', 'weekend']).in(period)];
+
+    assert.deepEqual(limits(uk, 2027), ['2027-04-06', '2028-04-05']);
+    assert.deepEqual(limits(uk, 'q1 2027'), ['2027-04-06', '2027-07-05']);
+    assert.deepEqual(limits(uk, 'q2 2027'), ['2027-07-06', '2027-10-05']);
+    assert.deepEqual(limits(uk, 'q3 2027'), ['2027-10-06', '2028-01-05']);
+    assert.deepEqual(limits(uk, 'q4 2027'), ['2028-01-06', '2028-04-05']);
+    assert.deepEqual(limits(uk, 'h2 2027'), ['2027-10-06', '2028-04-05']);
+    assert.deepEqual(limits(uk, 'apr 2027'), ['2027-04-01', '2027-04-30']);
+    assert.equal(uk.get.last('fri').in('q1 2027'), '2027-07-02');
+    assert.equal(uk.workingDays().holidays('q1 2027').next('2027-04-05'), '2027-07-06');
+
+    assert.deepEqual(limits(dq.financialYear({ startsOn: '6 April', namedAfter: 'end' }), 2027), ['2026-04-06', '2027-04-05']);
+    assert.deepEqual(limits(dq.financialYear({ startsOn: '2 jan', namedAfter: 'end' }), 2027), ['2026-01-02', '2027-01-01']);
+    assert.deepEqual(limits(dq.financialYear({ startsOn: '1 jan', namedAfter: 'end' }), 2027), ['2027-01-01', '2027-12-31']);
+    assert.deepEqual(limits(dq.financialYear({ startsOn: '01 july' }), 'h1 2027'), ['2027-07-01', '2027-12-31']);
+});
+
+test('covers every day once in the quarters of a financial year', () => {
+    for (let time = Date.UTC(2027, 0, 1); time < Date.UTC(2028, 0, 1); time += DAY_MS) {
+        const start = new Date(time);
+        const startsOn = `${start.getUTCDate()} ${MONTHS[start.getUTCMonth()]}` as dq.YearStart;
+        const { get } = dq.financialYear({ startsOn });
+        const everyDay = get.all(['weekday', 'weekend']);
+        const quarters = [1, 2, 3, 4].map(quarter => everyDay.in(`q${quarter} 2027`));
+        const year = everyDay.in(2027);
+
+        assert.equal(year[0], iso(time));
+        assert.equal(year.at(-1), iso(Date.UTC(2028, start.getUTCMonth(), start.getUTCDate() - 1)));
+        assert.deepEqual(quarters.flat(), year);
+        assert.deepEqual([everyDay.in('h1 2027'), everyDay.in('h2 2027')].flat(), year);
+        assert.ok(quarters.every(({ length }) => length >= 89 && length <= 93), startsOn);
+    }
 });
 
 test('rejects an invalid financial year', () => {
@@ -897,6 +994,14 @@ test('rejects an invalid financial year', () => {
     for (const startsIn of ['', 'q1', '4', 4, undefined, 'april 2027']) {
         invalid({ startsIn }, 'startsIn should be a month such as "april"');
     }
+    for (const startsOn of ['', 'april', '31 april', '29 feb', '0 april', 'april 6', '6 april 2027', 6, null]) {
+        invalid({ startsOn }, 'startsOn should be a day that every year has, such as "6 april"');
+    }
+    invalid({ startsIn: 'april', startsOn: '6 april' }, 'use startsIn or startsOn, not both');
+    // @ts-expect-error not a day
+    assert.throws(() => dq.financialYear({ startsOn: 'april' }));
+    // @ts-expect-error one or the other
+    assert.throws(() => dq.financialYear({ startsIn: 'april', startsOn: '6 april' }));
     for (const namedAfter of ['first', '', null]) {
         invalid({ startsIn: 'april', namedAfter }, 'namedAfter should be "start" or "end"');
     }

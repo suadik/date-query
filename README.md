@@ -94,6 +94,14 @@ finance.get.count('fri').in(2027)      // 53, from April 2027 to March 2028
 
 Years, half-years and quarters then start in that month, also in `.except()` and `.holidays()`. Named months, such as `'mar 2027'`, stay in their calendar year. Add `namedAfter: 'end'` when 2027 is the year that ends in 2027, such as July 2026 to June 2027.
 
+For a year that starts on another day, such as the UK tax year, use `startsOn`:
+
+```
+const uk = dq.financialYear({ startsOn: '6 april' })
+
+uk.get.last('fri').in('q1 2027')       // '2027-07-02', in 6 April to 5 July
+```
+
 **First, last or nth date**
 ```
 dq.get.first('mon').in('sep 2026')     // '2026-09-07'
@@ -134,6 +142,18 @@ dq.get.last('fri').except(holidays).in('dec 2026')         // '2026-12-18'
 ```
 
 `.except()` works with every query and also accepts months, quarters, half-years and years. It goes before `.in()` or `.from()`.
+
+**Holidays that come back every year**
+```
+const holidays = ['25 dec', '1 jan', 'good friday', 'easter monday']
+
+dq.get.count('weekday').except(holidays).in(2027)          // 258
+dq.workingDays().holidays(holidays).next('2027-03-25')     // '2027-03-30'
+```
+
+Leave out the year to repeat a day every year. Holidays that move with Easter work by name: `'maundy thursday'`, `'good friday'`, `'easter sunday'`, `'easter monday'`, `'ascension day'`, `'whit monday'` and `'corpus christi'`. They follow the Western date of Easter, not the Orthodox one.
+
+These work in `.except()` and everywhere you add `.holidays()`. A holiday that falls on a weekend is not moved to a weekday, so add the replacement day yourself if your country has one.
 
 # Schedules
 Repeat a date for installments, payroll or subscriptions, and choose what happens on weekends and holidays.
@@ -258,6 +278,7 @@ Counting starts on the day after the date you pass. The weekend is Saturday and 
 | Quarter | `'q1 2020'`, `'Q4 2020'` |
 | Month | `'mar 2020'`, `'Mar 2020'`, `'March 2020'` |
 | Date | `'2020-03-10'` |
+| Yearly holiday, only in `.except()` and `.holidays()` | `'25 dec'`, `'25 December'`, `'good friday'` |
 
 An invalid day, or a range that ends before it starts, throws an `Error`. A period that is not recognised matches nothing, except in `.except()` and `.holidays()`, where it throws an `Error`.
 

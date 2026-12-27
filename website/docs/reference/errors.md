@@ -39,11 +39,11 @@ dq::all("tue").from("2026").to("2025")?
 ## Invalid date to leave out
 
 ```js run
-dq.get.all('fri').except('25 dec').in('dec 2026')
+dq.get.all('fri').except('31 april').in('apr 2027')
 ```
 
 ```rust run
-dq::all("fri").except("25 dec").within("dec 2026")?
+dq::all("fri").except("31 april").within("apr 2027")?
 ```
 
 ## Invalid schedule

@@ -7,7 +7,10 @@ import type { PeriodInput } from './period';
 import type { Settings } from './settings';
 
 export interface WorkingDays {
-    /** Add holidays. Whole months, quarters and years work too. */
+    /**
+     * Add holidays, such as "2026-12-25". Use "25 dec" or "good friday" for one that comes back every year.
+     * Whole months, quarters and years work too.
+     */
     holidays(periods: PeriodInput | readonly PeriodInput[]): WorkingDays;
     /**
      * The date a number of working days after a date, or before it when the number is negative.

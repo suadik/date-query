@@ -16,7 +16,10 @@ export interface DayQuery<Result = string[]> {
     in(period: PeriodInput): Result;
     /** Start of the range, inclusive: a year (2019), a quarter ("q1 2019"), a month ("feb 2019") or a date ("2019-02-10"). */
     from(start: PeriodInput): RangeQuery<Result>;
-    /** Leave out dates, such as holidays. Whole months and years can be left out too. */
+    /**
+     * Leave out dates, such as holidays. Use "25 dec" or "good friday" for one that comes back every year.
+     * Whole months and years can be left out too.
+     */
     except(periods: PeriodInput | readonly PeriodInput[]): DayQuery<Result>;
 }
 

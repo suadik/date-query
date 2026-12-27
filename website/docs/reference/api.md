@@ -54,7 +54,7 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 | --- | --- |
 | `.in(period)` | Searches one period and returns the result. |
 | `.from(start).to(end)` | Searches a range, including both ends, and returns the result. |
-| `.except(periods)` | Leaves out one period or a list of them. Goes before the other two, and can be repeated. |
+| `.except(periods)` | Leaves out one period or [yearly holiday](./accepted-input.md#holidays-and-dates-to-leave-out), or a list of them. Goes before the other two, and can be repeated. |
 
 </For>
 
@@ -64,7 +64,7 @@ See [accepted input](./accepted-input.md) for the days you can pass.
 | --- | --- |
 | `.within(period)` | Searches one period and returns the result. |
 | `.from(start).to(end)` | Searches a range, including both ends, and returns the result. |
-| `.except(periods)` | Leaves out one period or a list of them. Goes before the other two, and can be repeated. |
+| `.except(periods)` | Leaves out one period or [yearly holiday](./accepted-input.md#holidays-and-dates-to-leave-out), or a list of them. Goes before the other two, and can be repeated. |
 
 </For>
 
@@ -84,7 +84,7 @@ Start one with `dq.schedule(options)`.
 
 | Method | What it does |
 | --- | --- |
-| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months, years and [yearly holidays](./accepted-input.md#holidays-and-dates-to-leave-out) work too. Can be repeated. |
 | `.moveTo('next working day')` | Moves dates that fall on a weekend or holiday forward. |
 | `.moveTo('previous working day')` | Moves them back. |
 | `.skipDaysOff()` | Drops them, and adds dates at the end to keep the count. |
@@ -117,7 +117,7 @@ Start one with `dq::schedule(start, every, count)`.
 | --- | --- |
 | `.day(day)` | Sets the day of the month to repeat on, when the first month is too short to have it. |
 | `.on(weekday)` | Repeats on a day of the week in each month, such as `"last fri"`. The schedule begins on the first one that is not before `start`. |
-| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months, years and [yearly holidays](./accepted-input.md#holidays-and-dates-to-leave-out) work too. Can be repeated. |
 | `.move_to(day)` | Moves dates that fall on a weekend or holiday to `WorkingDay::Next` or `WorkingDay::Previous`. |
 | `.move_within_month(day)` | The same as `.move_to()`, but moves the other way when the date would leave its month. |
 | `.skip_days_off()` | Drops them, and adds dates at the end to keep the count. |
@@ -171,7 +171,7 @@ Start with `dq.paymentTerms(terms)`, where `terms` is such as `'30 days'` or `'3
 
 | Method | What it does |
 | --- | --- |
-| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months, years and [yearly holidays](./accepted-input.md#holidays-and-dates-to-leave-out) work too. Can be repeated. |
 | `.moveTo(day, options)` | Moves due dates that fall on a weekend or holiday, as in a schedule. |
 | `.dueDate(invoiceDate)` | Returns the date to pay by. |
 
@@ -183,7 +183,7 @@ Start with `dq::payment_terms(terms)`, where `terms` is such as `"30 days"` or `
 
 | Method | What it does |
 | --- | --- |
-| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months, years and [yearly holidays](./accepted-input.md#holidays-and-dates-to-leave-out) work too. Can be repeated. |
 | `.move_to(day)` | Moves due dates that fall on a weekend or holiday to `WorkingDay::Next` or `WorkingDay::Previous`. |
 | `.move_within_month(day)` | The same as `.move_to()`, but moves the other way when the date would leave its month. |
 | `.due_date(invoice_date)` | Returns the date to pay by. |
@@ -198,7 +198,7 @@ Start with `dq.workingDays()`.
 
 | Method | What it does |
 | --- | --- |
-| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months, years and [yearly holidays](./accepted-input.md#holidays-and-dates-to-leave-out) work too. Can be repeated. |
 | `.add(date, days)` | Returns the date that many working days later, or earlier for a negative number. `0` returns the date itself. |
 | `.next(date)` | Returns the first working day after the date. |
 | `.previous(date)` | Returns the last working day before the date. |
@@ -214,7 +214,7 @@ Start with `dq::working_days()`.
 
 | Method | What it does |
 | --- | --- |
-| `.holidays(periods)` | Adds one holiday or a list of them. Months and years work too. Can be repeated. |
+| `.holidays(periods)` | Adds one holiday or a list of them. Months, years and [yearly holidays](./accepted-input.md#holidays-and-dates-to-leave-out) work too. Can be repeated. |
 | `.add(date, days)` | Returns the date that many working days later, or earlier for a negative number. `0` returns the date itself. |
 | `.next(date)` | Returns the first working day after the date. |
 | `.previous(date)` | Returns the last working day before the date. |
@@ -242,11 +242,12 @@ Each `date` is text such as `"2026-12-23"`, or a `Date`.
 
 <For lang="typescript">
 
-`dq.financialYear(options)` returns a copy of `dq` whose years, half-years and quarters start in another month.
+`dq.financialYear(options)` returns a copy of `dq` whose years, half-years and quarters start in another month or on another day.
 
 | Option | What it is |
 | --- | --- |
 | `startsIn` | The month the year starts in, such as `'april'` |
+| `startsOn` | The day the year starts on, such as `'6 april'`. Use this or `startsIn`, not both |
 | `namedAfter` | Optional. `'start'` when 2027 is the year that starts in 2027, which is the default, or `'end'` when it is the one that ends in 2027 |
 
 To change the weekend too, use one after the other: `dq.withWeekend(days).financialYear(options)`.
@@ -255,13 +256,13 @@ To change the weekend too, use one after the other: `dq.withWeekend(days).financ
 
 <For lang="rust">
 
-`dq::financial_year(starts_in, named_after)` returns a `Result` with a `DateQuery` whose years, half-years and quarters start in another month.
+`dq::financial_year(start, named_after)` returns a `Result` with a `DateQuery` whose years, half-years and quarters start in another month or on another day.
 
 | Value | What it is |
 | --- | --- |
-| `starts_in` | The month the year starts in, such as `"april"` |
+| `start` | The month the year starts in, such as `"april"`, or the day it starts on, such as `"6 april"` |
 | `named_after` | `NamedAfter::Start` when 2027 is the year that starts in 2027, or `NamedAfter::End` when it is the one that ends in 2027 |
 
-To change the weekend too, use one after the other: `dq::with_weekend(days)?.financial_year(starts_in, named_after)?`.
+To change the weekend too, use one after the other: `dq::with_weekend(days)?.financial_year(start, named_after)?`.
 
 </For>

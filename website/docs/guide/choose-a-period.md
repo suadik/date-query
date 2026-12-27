@@ -57,7 +57,23 @@ dq::financial_year("april", dq::NamedAfter::Start)?
     .within("q1 2027")?
 ```
 
-Years and half-years follow it too, including the ones you leave out or add as holidays. Named months such as <Code ts="'mar 2027'" rust='"mar 2027"' /> stay in their calendar year. The year starts on the first day of the month, so the UK tax year, which starts on 6 April, is not covered.
+Years and half-years follow it too, including the ones you leave out or add as holidays. Named months such as <Code ts="'mar 2027'" rust='"mar 2027"' /> stay in their calendar year.
+### Starting on any day
+
+The UK tax year starts on 6 April, so here `q1` is 6 April to 5 July.
+
+```js run
+dq.financialYear({ startsOn: '6 april' })
+  .get.last('fri').in('q1 2027')
+```
+
+```rust run
+dq::financial_year("6 april", dq::NamedAfter::Start)?
+    .last("fri")
+    .within("q1 2027")?
+```
+
+Quarters and half-years start on the same day of a month, or on the last day of a shorter one. A year can't start on 29 February.
 
 ### Named after the year it ends in
 

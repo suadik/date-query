@@ -14,7 +14,10 @@ export type Days = `${number} day` | `${number} days`;
 export type Terms = Days | `${Days} from month end`;
 
 export interface PaymentTerms {
-    /** Add holidays. Whole months, quarters and years work too. They matter once you move due dates. */
+    /**
+     * Add holidays, such as "2026-12-25". Use "25 dec" or "good friday" for one that comes back every year.
+     * Whole months, quarters and years work too. They matter once you move due dates.
+     */
     holidays(periods: PeriodInput | readonly PeriodInput[]): PaymentTerms;
     /** Move due dates that fall on a weekend or holiday. */
     moveTo(day: WorkingDay, options?: MoveOptions): PaymentTerms;

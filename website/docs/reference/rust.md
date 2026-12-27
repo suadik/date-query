@@ -25,7 +25,7 @@ if let Some(date) = friday {
 | `dq::Date` | A date |
 | `dq::Days` | A day, a group, or a list of them |
 | `dq::Period` | A year, half-year, quarter, month or date |
-| `dq::Periods` | One period or a list of them, for dates to leave out |
+| `dq::Periods` | One period or yearly holiday, or a list of them, for dates to leave out |
 | `dq::DayQuery<T>` | A query that has its days but no period yet |
 | `dq::RangeQuery<T>` | A query waiting for `.to()` |
 | `dq::Interval` | How often a schedule or billing period repeats, such as `"2 weeks"` |
@@ -91,7 +91,7 @@ match dq::all("tue").within("2026-03") {
 | `InvalidTerms` | The payment terms are not recognised |
 | `DueDateOutOfRange` | The due date is outside the years 0000 to 9999 |
 | `InvalidDate` | The date on an invoice, or the date to count working days from, find the next one after or work out a share from, is not a date |
-| `InvalidMonth` | The month a financial year starts in is not recognised |
+| `InvalidMonth` | The month or day a financial year starts on is not recognised, or is 29 February |
 | `InvalidTitle` | The title of a calendar event is blank |
 | `InvalidId` | The id of a calendar event is blank |
 | `WorkingDayOutOfRange` | The working day is outside the years 0000 to 9999 |
@@ -110,6 +110,7 @@ match dq::all("tue").within("2026-03") {
 | `.share({ from, to })` | `.share_between(from, to)` |
 | `share` | `share()` |
 | `dq.financialYear({ startsIn: 'april' })` | `dq::financial_year("april", NamedAfter::Start)` |
+| `dq.financialYear({ startsOn: '6 april' })` | `dq::financial_year("6 april", NamedAfter::Start)` |
 | `dq.paymentTerms(terms).dueDate(date)` | `dq::payment_terms(terms).due_date(date)` |
 | `.moveTo('next working day')` | `.move_to(WorkingDay::Next)` |
 | `{ sameMonth: true }` | `.move_within_month(WorkingDay::Next)` |

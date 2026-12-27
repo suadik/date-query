@@ -19,6 +19,8 @@ const PRESETS = [
   { label: 'Five working days', query: "dq.workingDays()\n  .holidays(['2026-12-25'])\n  .add('2026-12-23', 5)" },
   { label: 'Last Friday of a quarter', query: "dq.get.last('fri').in('q1 2027')" },
   { label: 'Financial year', query: "dq.financialYear({ startsIn: 'april' })\n  .get.last('fri').in('q1 2027')" },
+  { label: 'UK tax year', query: "dq.financialYear({ startsOn: '6 april' })\n  .get.last('fri').in('q1 2027')" },
+  { label: 'Yearly holidays', query: "dq.workingDays()\n  .holidays(['25 dec', '1 jan', 'good friday', 'easter monday'])\n  .next('2027-03-25')" },
   { label: 'Friday and Saturday weekend', query: "dq.withWeekend(['fri', 'sat'])\n  .get.all('weekend').in('mar 2026')" },
 ]
 const MAX_LISTED = 400

@@ -46,8 +46,8 @@ interface DateQuery {
     /** Make a copy that uses other weekend days, such as ["fri", "sat"]. "weekday" becomes every other day. */
     withWeekend(day: dq.Day | readonly dq.Day[]): DateQuery;
     /**
-     * Make a copy whose years, half-years and quarters start in another month, so that "q1 2027" can be April to
-     * June. Named months, such as "mar 2027", stay in their calendar year.
+     * Make a copy whose years, half-years and quarters start in another month, or on any day such as "6 april", so
+     * that "q1 2027" can be April to June. Named months, such as "mar 2027", stay in their calendar year.
      */
     financialYear(options: dq.FinancialYearOptions): DateQuery;
 }
@@ -89,6 +89,7 @@ declare namespace dq {
     export type DayQuery<Result = string[]> = query.DayQuery<Result>;
     export type RangeQuery<Result = string[]> = query.RangeQuery<Result>;
     export type Month = financialYear.Month;
+    export type YearStart = financialYear.YearStart;
     export type FinancialYearOptions = financialYear.FinancialYearOptions;
     export type Interval = repeat.Interval;
     export type MonthDay = monthDay.MonthDay;

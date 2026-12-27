@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (unreleased)
+
+### Added
+
+- Holidays that fall on the same day every year can be written once, without a year: `dq.workingDays().holidays(['25 dec', '1 jan'])`. It works in `.holidays()` and `.except()`.
+- Holidays that move with Easter work by name, for any year: `.holidays(['good friday', 'easter monday'])`. The others are `'maundy thursday'`, `'easter sunday'`, `'ascension day'`, `'whit monday'` and `'corpus christi'`. They follow the Western date of Easter.
+- Financial years can start on any day, such as the UK tax year: `dq.financialYear({ startsOn: '6 april' }).get.last('fri').in('q1 2027')`.
+
 ## 1.7.0 (2026-12-24)
 
 ### Added

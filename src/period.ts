@@ -1,6 +1,7 @@
-import { formatDate, utcDate } from './dates';
+import { addDays, formatDate, utcDate } from './dates';
 import { QueryError } from './error';
 import type { Year } from './financialYear';
+import { onDayOfMonth } from './monthDay';
 import { monthIndex } from './names';
 
 /**
@@ -45,11 +46,14 @@ function parsePartOfYear(text: string): [first: number, length: number] | undefi
     return half ? [(Number(half) - 1) * 6, 6] : undefined;
 }
 
-/** A number of whole months, or undefined when they are outside the years that YYYY-MM-DD can hold. */
-function monthsFrom(year: number, month: number, length: number): Period | undefined {
-    const first = utcDate(year, month, 1);
-    // Day 0 of the month after the period is its last day.
-    const last = utcDate(year, month + length, 0);
+/**
+ * A number of months that start on a day of the month, or on the last day of a shorter one. Returns undefined when they
+ * are outside the years that YYYY-MM-DD can hold.
+ */
+function monthsFrom(year: number, month: number, length: number, day = 1): Period | undefined {
+    const findStart = onDayOfMonth(day);
+    const first = findStart(utcDate(year, month, 1));
+    const last = addDays(findStart(utcDate(year, month + length, 1)), -1);
     return first.getUTCFullYear() >= 0 && last.getUTCFullYear() <= 9999 ? { first, last } : undefined;
 }
 
@@ -57,7 +61,7 @@ function monthsFrom(year: number, month: number, length: number): Period | undef
  * Parse a year (2020 or "2020"), a half-year ("h1 2020"), a quarter ("q1 2020"), a month ("mar 2020" or "March 2020")
  * or a date ("2020-03-10"). Returns undefined when the text is not recognised.
  *
- * `financialYear` sets which months years, half-years and quarters have. Named months stay in their calendar year.
+ * `financialYear` sets when years, half-years and quarters start. Named months stay in their calendar year.
  */
 export function parsePeriod(input: PeriodInput, financialYear: Year): Period | undefined {
     if (typeof input !== 'string' && typeof input !== 'number') {
@@ -87,5 +91,5 @@ export function parsePeriod(input: PeriodInput, financialYear: Year): Period | u
         return undefined;
     }
     const [first, length] = partOfYear;
-    return monthsFrom(year + financialYear.offset, financialYear.firstMonth + first, length);
+    return monthsFrom(year + financialYear.offset, financialYear.firstMonth + first, length, financialYear.firstDay);
 }

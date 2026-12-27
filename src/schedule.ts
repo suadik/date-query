@@ -42,7 +42,10 @@ export interface ScheduledDate {
 }
 
 export interface Schedule {
-    /** Add holidays. Whole months and years work too. They matter once the schedule moves or skips dates. */
+    /**
+     * Add holidays, such as "2026-12-25". Use "25 dec" or "good friday" for one that comes back every year.
+     * Whole months and years work too. They matter once the schedule moves or skips dates.
+     */
     holidays(periods: PeriodInput | readonly PeriodInput[]): Schedule;
     /** Move dates that fall on a weekend or holiday. */
     moveTo(day: WorkingDay, options?: MoveOptions): Schedule;
